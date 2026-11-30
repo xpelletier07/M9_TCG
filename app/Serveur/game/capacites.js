@@ -26,8 +26,14 @@ export const CAPACITES_CIBLEES = {
 
 export const NIVEAU_MIN = 1
 export const NIVEAU_MAX = 5
-// Pour l'instant, seules les légendaires peuvent avoir des capacités
-export const RARETE_CAPACITES = 4
+// Budget de capacités par rareté : non graduée = 1 point, graduée = son niveau (voir coutCapacites)
+export const BUDGET_CAPACITES = { 1: 1, 2: 2, 3: 4, 4: Infinity }
+export const NOMS_RARETES = { 1: "Commun", 2: "Rare", 3: "Épique", 4: "Légendaire" }
+
+// Budget d'une rareté (reçue en nombre ou en texte) ; 0 si la rareté est inconnue
+export function budgetCapacites(rarete) {
+    return BUDGET_CAPACITES[Number(rarete)] ?? 0
+}
 
 // Forme canonique : objet simple, valeurs true ou nombre ; ne valide pas le contenu (voir validerCapacites)
 export function normaliserCapacites(input) {
@@ -55,12 +61,21 @@ export function aCapacite(card, id) {
     return niveauCapacite(card, id) > 0
 }
 
+// Points de budget utilisés : 1 par capacité non graduée, son niveau pour une graduée (0 si niveau invalide)
+export function coutCapacites(capacites) {
+    return Object.values(normaliserCapacites(capacites))
+        .reduce((total, valeur) => total + (valeur === true ? 1 : Number.isInteger(valeur) && valeur > 0 ? valeur : 0), 0)
+}
+
 // Liste des erreurs (en français) ; vide si les capacités sont valides pour cette rareté
 export function validerCapacites(capacites, rarete) {
     const normalisees = normaliserCapacites(capacites)
     const erreurs = []
-    if (Object.keys(normalisees).length > 0 && Number(rarete) !== RARETE_CAPACITES) {
-        erreurs.push("Seules les cartes légendaires peuvent avoir des capacités.")
+    const budget = budgetCapacites(rarete)
+    const cout = coutCapacites(normalisees)
+    if (cout > budget) {
+        const nom = NOMS_RARETES[Number(rarete)] ?? `de rareté ${rarete}`
+        erreurs.push(`Une carte ${nom} a un budget de ${budget} point${budget > 1 ? "s" : ""} de capacités (actuellement ${cout}).`)
     }
     for (const [id, valeur] of Object.entries(normalisees)) {
         if (!Object.hasOwn(CAPACITES, id)) {

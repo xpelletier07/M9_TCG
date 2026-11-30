@@ -65,8 +65,8 @@ DO UPDATE SET quantite = GREATEST(inventaire_carte.quantite, EXCLUDED.quantite);
 -- Decks : « Deck Test » et « Deck Légendaire » (50 cartes, valides) pour les deux comptes,
 -- « Deck Incomplet » (30 cartes) pour demo-joueur. Un nouveau deck plutôt qu'une modification de « Deck Test »,
 -- pour que ce fichier reste ré-exécutable sans dépasser 50 cartes sur une base existante.
-INSERT INTO deck (id_utilisateur, nom_deck)
-SELECT u.id, v.nom_deck
+INSERT INTO deck (id_utilisateur, nom_deck, image)
+SELECT u.id, v.nom_deck, ''
 FROM (VALUES ('demo-joueur', 'Deck Test'), ('demo-admin', 'Deck Test'), ('demo-joueur', 'Deck Incomplet'),
              ('demo-joueur', 'Deck Légendaire'), ('demo-admin', 'Deck Légendaire'))
   AS v(nom_utilisateur, nom_deck)

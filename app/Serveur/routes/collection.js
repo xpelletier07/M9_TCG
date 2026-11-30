@@ -2,7 +2,7 @@ import { pool } from "./../db/pool.js"
 import express from "express"
 import { body, validationResult } from 'express-validator'
 import { checkAdmin, checkAuth } from './../middlewares/checkAuth.js'
-import { aDesCapacites, normaliserCapacites, validerCapacites } from './../game/capacites.js'
+import { normaliserCapacites, validerCapacites } from './../game/capacites.js'
 
 const router = express.Router()
 
@@ -125,9 +125,7 @@ router.patch("/:id", checkAdmin, async (req, res) => {
             }
             const rareteFinale = Number(rarete ?? actuelle.rows[0].rarete)
             const capacitesFinales = normaliserCapacites(req.body.capacites ?? actuelle.rows[0].capacites)
-            if (rarete !== undefined && rareteFinale !== 4 && aDesCapacites(capacitesFinales)) {
-                return res.status(400).json({ erreurs: erreursCapacites(["Retire les capacités avant de baisser la rareté."]) })
-            }
+            // Baisser la rareté est permis tant que les capacités tiennent dans le nouveau budget
             const erreurs = validerCapacites(capacitesFinales, rareteFinale)
             if (erreurs.length > 0) {
                 return res.status(400).json({ erreurs: erreursCapacites(erreurs) })

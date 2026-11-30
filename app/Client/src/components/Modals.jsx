@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { API_BASE_URL } from "../config"
-import { RARETE_CAPACITES, aDesCapacites, extraireCapacites, lireCapacites } from "../capacites.js"
+import { budgetCapacites, coutCapacites, extraireCapacites, lireCapacites } from "../capacites.js"
 import { CapacitesEditor, CapacitesListe } from "./CapacitesEditor.jsx"
 
 const raretes = {
@@ -165,9 +165,9 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
 
     if (!carte || !form) return null
 
-    // Les capacités sont réservées aux légendaires : on garde l'éditeur visible tant qu'il en reste à retirer
-    const estLegendaire = Number(form.rarete) === RARETE_CAPACITES
-    const capacitesAvecMauvaiseRarete = !estLegendaire && aDesCapacites(form)
+    // Chaque rareté a un budget de points de capacités (voir capacites.js)
+    const budget = budgetCapacites(form.rarete)
+    const depasseBudget = coutCapacites(form.capacites) > budget
 
     return (
         <div className="modal is-active" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
@@ -267,11 +267,11 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
                                     value={form.valeur} onChange={modifierChamp} />) : carte.valeur}
                         </div>
                     </div>
-                    {isEditing && (estLegendaire || capacitesAvecMauvaiseRarete) && (
-                        <CapacitesEditor capacites={form.capacites} onChange={modifierCapacites} />
+                    {isEditing && (
+                        <CapacitesEditor capacites={form.capacites} onChange={modifierCapacites} budget={budget} />
                     )}
-                    {isEditing && capacitesAvecMauvaiseRarete && (
-                        <p className="help is-danger">Retire les capacités avant de baisser la rareté.</p>
+                    {isEditing && depasseBudget && (
+                        <p className="help is-danger">Cette carte dépasse son budget de capacités : retire des capacités ou baisse leur niveau.</p>
                     )}
                     {!isEditing && <CapacitesListe capacites={lireCapacites(carte)} />}
                 </section>
@@ -295,7 +295,7 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
                     {isAdmin && isEditing && (
                         <>
                             <button type="button" className={`button is-primary ${isSubmitting ? "is-loading" : ""}`} style={{ 'margin-left': '0.5em' }}
-                                onClick={enregistrerModification} disabled={isSubmitting || capacitesAvecMauvaiseRarete}>
+                                onClick={enregistrerModification} disabled={isSubmitting || depasseBudget}>
                                 Enregistrer
                             </button>
                             <button type="button" className="button" style={{ 'margin-left': '0.5em' }} onClick={annulerModification} disabled={isSubmitting}>Annuler</button>

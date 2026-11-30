@@ -1,4 +1,4 @@
-import { CAPACITES_INFO, NIVEAU_MAX, NIVEAU_MIN, libelleCapacite } from '../capacites.js'
+import { CAPACITES_INFO, NIVEAU_MAX, NIVEAU_MIN, coutCapacites, libelleCapacite } from '../capacites.js'
 
 // Affichage des capacités en lecture (modale de carte) ; `capacites` vient de lireCapacites
 export function CapacitesListe({ capacites }) {
@@ -15,9 +15,11 @@ export function CapacitesListe({ capacites }) {
     )
 }
 
-// Choix des capacités du catalogue et de leur niveau (admin, cartes légendaires).
-// `capacites` est l'objet { id: true | niveau } envoyé à l'API.
-export function CapacitesEditor({ capacites, onChange }) {
+// Choix des capacités du catalogue et de leur niveau (admin, toutes raretés).
+// `capacites` est l'objet { id: true | niveau } envoyé à l'API ; `budget` : points permis par la rareté (Infinity possible).
+export function CapacitesEditor({ capacites, onChange, budget }) {
+    const cout = coutCapacites(capacites)
+
     function basculer(id, gradue) {
         const { [id]: actuelle, ...autres } = capacites
         onChange(actuelle === undefined ? { ...capacites, [id]: gradue ? NIVEAU_MIN : true } : autres)
@@ -29,7 +31,9 @@ export function CapacitesEditor({ capacites, onChange }) {
 
     return (
         <fieldset className="box capacites-editor">
-            <legend className="label">Capacités</legend>
+            <legend className={`label ${cout > budget ? 'has-text-danger' : ''}`.trim()}>
+                Capacités ({budget === Infinity ? `${cout} points` : `${cout} / ${budget} points`})
+            </legend>
             {Object.entries(CAPACITES_INFO).map(([id, info]) => {
                 const active = capacites[id] !== undefined
                 return (

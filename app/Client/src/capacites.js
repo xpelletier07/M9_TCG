@@ -25,7 +25,19 @@ export const CAPACITES_CIBLEES = {
 
 export const NIVEAU_MIN = 1
 export const NIVEAU_MAX = 5
-export const RARETE_CAPACITES = 4
+// Budget de capacités par rareté (miroir du serveur) : non graduée = 1 point, graduée = son niveau
+export const BUDGET_CAPACITES = { 1: 1, 2: 2, 3: 4, 4: Infinity }
+export const NOMS_RARETES = { 1: 'Commun', 2: 'Rare', 3: 'Épique', 4: 'Légendaire' }
+
+export function budgetCapacites(rarete) {
+    return BUDGET_CAPACITES[Number(rarete)] ?? 0
+}
+
+// `capacites` : objet { id: true | niveau } (ex. form.capacites de l'éditeur)
+export function coutCapacites(capacites) {
+    return Object.values(capacites ?? {})
+        .reduce((total, valeur) => total + (valeur === true ? 1 : Number.isInteger(valeur) && valeur > 0 ? valeur : 0), 0)
+}
 
 export function niveauCapacite(carte, id) {
     const valeur = carte?.capacites?.[id]

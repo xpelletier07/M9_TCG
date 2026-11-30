@@ -18,7 +18,7 @@ Une partie se termine lorsque la vie d'un des joueurs atteint 0, lorsqu'un joueu
 ### Valeurs/Balancing
 Toutes les valeurs vont être déterminées de façon arbitraire. En règle générale on veut suivre la formule :
 $$\frac{2 * mana }{atk + hp}$$
-Cette formule devrait atteindre une valeur différente selon la rareté de la carte. Les cartes légendaires doivent avoir une valeur un peu moins élevée puisqu'elles auront des effets et ceux-ci doivent être pris en compte pour le balancement. 
+Cette formule devrait atteindre une valeur différente selon la rareté de la carte. Les capacités d'une carte, peu importe sa rareté, doivent être prises en compte pour le balancement : plus une carte utilise de points de capacités (voir « Budget de capacités »), plus ses stats doivent être basses. 
 | Variable                                     | Valeur attribuée |
 | -------------------------------------------- | ---------------- |
 | Vie du joueur                                | 50               |
@@ -49,3 +49,13 @@ Voici toutes les capacités spéciales communes que nos cartes puissent avoir
 | Vol                   | Permet d'attaquer directement le joueur en ignorant les créatures terreste. N'ignore pas les autres créatures possédant Vol ou Provocation |
 | Drain de vie          | À la fin de la phase de dégats, regagne des points de vie jusqu'aux dégats infligées                                                       |
 | Pioche                | Pioche X carte(s)                                                                                                                          |
+
+#### Budget de capacités
+Toutes les raretés peuvent avoir des capacités, dans la limite d'un budget de points. Une capacité sans niveau (Haste, Vol, ...) coûte 1 point ; une capacité avec un niveau X (Bouclier, Inspiration, ...) coûte X points.
+
+| Rareté     | Budget de points |
+| ---------- | ---------------- |
+| Commun     | 1                |
+| Rare       | 2                |
+| Épique     | 4                |
+| Légendaire | Illimité         |
