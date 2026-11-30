@@ -1,11 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+    BUDGET_CAPACITES,
     CAPACITES,
     CAPACITES_CIBLEES,
     NIVEAU_MAX,
     NIVEAU_MIN,
     aCapacite,
+    budgetCapacites,
+    coutCapacites,
     niveauCapacite,
     normaliserCapacites,
     validerCapacites,
@@ -32,7 +35,7 @@ test("validerCapacites refuse les capacités hors catalogue ou mal graduées", (
         [{ inspiration: 0 }, 4],
         [{ inspiration: 6 }, 4],
         [{ pioche: 2.5 }, 4],
-        [{ vol: true }, 3],
+        [{ vol: true, haste: true }, 1],
     ]
     for (const [capacites, rarete] of cas) {
         const erreurs = validerCapacites(capacites, rarete)
@@ -42,6 +45,42 @@ test("validerCapacites refuse les capacités hors catalogue ou mal graduées", (
 
 test("validerCapacites accepte des capacités vides sur toute rareté", () => {
     assert.deepEqual(validerCapacites({}, 1), [])
+})
+
+test("coutCapacites : 1 par capacité non graduée, le niveau pour une graduée", () => {
+    assert.equal(coutCapacites({}), 0)
+    assert.equal(coutCapacites({ vol: true }), 1)
+    assert.equal(coutCapacites({ vol: true, ralliement: 3 }), 4)
+    assert.equal(coutCapacites({ furie_des_vents: true }), 1)
+    assert.equal(coutCapacites({ pioche: 2.5 }), 0)
+    assert.equal(coutCapacites(null), 0)
+})
+
+test("budgetCapacites suit la rareté, même reçue en texte", () => {
+    assert.equal(budgetCapacites(1), 1)
+    assert.equal(budgetCapacites("2"), 2)
+    assert.equal(budgetCapacites(3), 4)
+    assert.equal(budgetCapacites(4), Infinity)
+    assert.equal(budgetCapacites(5), 0)
+    assert.equal(budgetCapacites("abc"), 0)
+})
+
+test("validerCapacites accepte un budget exactement atteint", () => {
+    assert.deepEqual(validerCapacites({ vol: true }, 1), [])
+    assert.deepEqual(validerCapacites({ bouclier: 1 }, 1), [])
+    assert.deepEqual(validerCapacites({ pioche: 2 }, "2"), [])
+    assert.deepEqual(validerCapacites({ provocation: true, ralliement: 3 }, 3), [])
+    assert.deepEqual(validerCapacites({ ralliement: 5, inspiration: 5, vol: true, haste: true }, 4), [])
+})
+
+test("validerCapacites refuse un dépassement de budget avec un message clair", () => {
+    assert.deepEqual(validerCapacites({ vol: true, haste: true }, 1),
+        ["Une carte Commun a un budget de 1 point de capacités (actuellement 2)."])
+    assert.deepEqual(validerCapacites({ ralliement: 3 }, 2),
+        ["Une carte Rare a un budget de 2 points de capacités (actuellement 3)."])
+    assert.deepEqual(validerCapacites({ provocation: true, ralliement: 4 }, 3),
+        ["Une carte Épique a un budget de 4 points de capacités (actuellement 5)."])
+    assert.ok(validerCapacites({ vol: true }, 5).length > 0)
 })
 
 test("niveauCapacite et aCapacite tolèrent une carte sans capacités", () => {
@@ -60,6 +99,10 @@ test("catalogues client et serveur identiques", async () => {
     assert.deepEqual(client.CAPACITES_CIBLEES, CAPACITES_CIBLEES)
     assert.equal(client.NIVEAU_MIN, NIVEAU_MIN)
     assert.equal(client.NIVEAU_MAX, NIVEAU_MAX)
+    assert.deepEqual(client.BUDGET_CAPACITES, BUDGET_CAPACITES)
+    for (const capacites of [{}, { vol: true }, { vol: true, ralliement: 3 }]) {
+        assert.equal(client.coutCapacites(capacites), coutCapacites(capacites))
+    }
 })
 
 test("lireCapacites client suit l'ordre du catalogue et ignore l'inconnu", async () => {
