@@ -1,16 +1,8 @@
 import { pool } from "./../db/pool.js"
 import express from "express"
-import { checkAuth } from "../middlewares/checkAuth.js"
+import { checkAuth, checkOwnerOrAdmin } from "../middlewares/checkAuth.js"
 
 const router = express.Router()
-
-// Vérifie que l'utilisateur connecté accède à son propre inventaire (ou est admin)
-function checkOwnerOrAdmin(req, res, next) {
-    if (Number(req.params.id_user) !== Number(req.user.id) && req.user.statut !== "admin") {
-        return res.status(403).json({ error: "Accès refusé" })
-    }
-    next()
-}
 
 // Route pour get l'inventaire de cartes d'un utilisateur
 router.get("/inventaire/:id_user", checkAuth, checkOwnerOrAdmin, async (req, res) => {
