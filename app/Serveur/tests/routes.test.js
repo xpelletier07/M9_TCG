@@ -1332,7 +1332,8 @@ test("POST /inventory/decks accepte un nom de 30 caractères et le trim", async 
     })
 
     assert.equal(response.status, 201)
-    assert.deepEqual(queryParams, [7, "x".repeat(30)])
+    // Sans image envoyée, le deck est créé avec une image vide (colonne image not null)
+    assert.deepEqual(queryParams, [7, "x".repeat(30), ""])
 })
 
 test("POST /inventory/decks retourne 500 sur erreur de base de données", async () => {
