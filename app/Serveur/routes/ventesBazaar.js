@@ -25,14 +25,14 @@ router.get('/me', checkAuth, async (req, res) => {
 })
 
 // GET obtenir les 5 prix les plus bas pour une carte donnée en params
-// TODO ajouter un autre filtre pour prioriser les offres de ventes les plus vielles pour un meme prix
 router.get('/:id', checkAuth, async (req, res) => {
     try {
         const id = Number(req.params.id)
         // prends aussi si == null puisque lorsqu'une offre est completée on mets l'id de l'acheteur
+        // le filtre du prix a priorité mais si 2 offres au même prix, filtre ensuite la plus vielle en premier
         const result = await pool.query(`
-            select * from ventes where id_carte = $1 and id_acheteur = null
-            order by prix asc limit 5`, [id])
+            SELECT * FROM ventes WHERE id_carte = $1 AND id_acheteur = null
+            ORDER BY prix, date_mise_en_vente LIMIT 5`, [id])
         // si aucunes offres de ventes ouvertes pour la carte demandée
         if (result.rowCount === 0) {
             return res.status(200).json({})
@@ -84,8 +84,27 @@ router.post('/:id', checkAuth, async (req, res) => {
 })
 
 
-// TODO route pour retirer l'offre de vente
-
+// DELETE pour retirer une offre de vente
+// TODO changer le middleware pour s'assurer que c'est l'utilisateur qui retire son offre de vente a la place de l'avoir dans la requete?
+router.delete('/:id', checkAuth, async (req, res)=>{
+    try {
+        const idOffre = Number(req.params.id)
+        const idUser = Number(req.user.id)
+        const reponse = await pool.query(`
+            DELETE FROM ventes WHERE id_vendeur = $1 AND id_transaction = $2`, [idUser, idOffre] )
+        if (reponse.rowCount === 0) {
+            res.status(404).json({error: "Offre non trouvée dans la base de données"})
+        }
+        else {
+            // ajouter un truc qui redonne la carte à l'inventaire du joueur.
+            res.json({ message: "Offre retirée du bazaar", deletedCard: result.rows[0] });
+        }
+        }
+catch (error) {
+        console.error("Erreur dans DELETE /venteBazaar/:id", error)
+        res.status(500).json({ error: "Erreur serveur" })
+    }
+})
 
 /* TODO FRONT END
     page diff pour les ventes avec barre de recherche
