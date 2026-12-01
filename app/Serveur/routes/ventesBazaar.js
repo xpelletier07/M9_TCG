@@ -31,7 +31,7 @@ router.get('/:id', checkAuth, async (req, res) => {
         // prends aussi si == null puisque lorsqu'une offre est completée on mets l'id de l'acheteur
         // le filtre du prix a priorité mais si 2 offres au même prix, filtre ensuite la plus vielle en premier
         const result = await pool.query(`
-            SELECT * FROM ventes WHERE id_carte = $1 AND id_acheteur = null
+            SELECT * FROM ventes WHERE id_carte = $1 AND id_acheteur IS NULL
             ORDER BY prix, date_mise_en_vente LIMIT 5`, [id])
         // si aucunes offres de ventes ouvertes pour la carte demandée
         if (result.rowCount === 0) {
@@ -53,7 +53,7 @@ router.post('/:id', checkAuth, async (req, res) => {
         const idCarte = Number(req.params.id)
         const idUser = Number(req.user.id)
         const prix = Number(req.body.prix)
-        if (prix === null || prix < 0) {
+        if (req.body.prix === null || req.body.prix === undefined || !Number.isFinite(prix) || prix < 0) {
             return res.status(400).json({ error: "Veuillez donner un prix positif pour l'offre de vente." })
         }
         // let puisqu'on doit faire plusieurs requettes à la bd
@@ -61,7 +61,7 @@ router.post('/:id', checkAuth, async (req, res) => {
             SELECT quantite FROM inventaire_carte WHERE id_utilisateur = $1 AND id_carte = $2
             `, [idUser, idCarte])
         // si la carte n'existe pas dans l'inventaire du joueur
-        if (reponse.rowCount === 0 || reponse.rows[0] < 1) {
+        if (reponse.rowCount === 0 || reponse.rows[0].quantite < 1) {
             return res.status(400).json({ error: "Vous n'avez pas cette carte dans votre inventaire" })
         }
         // enleve un exemplaire de la carte de l'inventaire de l'utilisateur, rajoute encore le quantité > 0 pour etre sur qu'il n'y a pas de bug avec le await d'avant
@@ -91,7 +91,8 @@ router.delete('/:id', checkAuth, async (req, res)=>{
         const idOffre = Number(req.params.id)
         const idUser = Number(req.user.id)
         const reponse = await pool.query(`
-            DELETE FROM ventes WHERE id_vendeur = $1 AND id_transaction = $2`, [idUser, idOffre] )
+            DELETE FROM ventes WHERE id_vendeur = $1 AND id_transaction = $2
+            RETURNING id_carte`, [idUser, idOffre] )
         if (reponse.rowCount === 0) {
             res.status(404).json({error: "Offre non trouvée dans la base de données"})
         }
