@@ -96,7 +96,14 @@ router.delete('/:id', checkAuth, async (req, res)=>{
             res.status(404).json({error: "Offre non trouvée dans la base de données"})
         }
         else {
-            // ajouter un truc qui redonne la carte à l'inventaire du joueur.
+            // remets la carte dans l'inventaire du joueur. 
+            const result = await pool.query(`
+                INSERT INTO inventaire_carte (id_utilisateur, id_carte, quantite)
+                VALUES ($1, $2, 1)
+                ON CONFLICT (id_utilisateur, id_carte)
+                DO UPDATE SET quantite = inventaire_carte.quantite + 1`,
+            [idUser, reponse.rows[0].id_carte]
+        );
             res.json({ message: "Offre retirée du bazaar", deletedCard: result.rows[0] });
         }
         }
