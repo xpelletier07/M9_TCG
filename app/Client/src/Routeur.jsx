@@ -15,6 +15,7 @@ import Arena from './pages/Arena.jsx'
 import Decks from './pages/Decks.jsx'
 import ClaimCarte from './pages/ClaimCarte.jsx'
 import Settings from './pages/Settings.jsx'
+import VentesBazaar from './pages/VentesBazaar.jsx'
 
 function Routeur() {
     return (
@@ -28,6 +29,7 @@ function Routeur() {
                         <Route index element={<Dashboard />} />
                         <Route path="collection" element={<Collection />} />
                         <Route path="bazaar" element={<Bazaar />} />
+                        <Route path="ventes" element={<VentesBazaar />} />
                         <Route path="inventaire" element={<Inventaire />} />
                         <Route path="ouverture-pack/:idPack" element={<OuverturePack />} />
                         <Route path="combat" element={<Combat />} />
