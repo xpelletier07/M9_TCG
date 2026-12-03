@@ -24,15 +24,11 @@ export default function VentesBazaar() {
     // fetch les cartes de l'inventaire du joueur
     useEffect(() => {
         async function getInventaire() {
-            const utilisateur = await fetch(`${serveur}/auth/whoAmI`, { headers: { Authorization: `Bearer ${token}` } })
-            if (utilisateur.ok) {
-                const userData = await utilisateur.json()
-                const rep = await fetch(`${serveur}/inventaire/${userData.id}`, { headers: { Authorization: `Bearer ${token}` } })
-                if (rep.ok) {
-                    const data = await rep.json()
-                    setInventaire(data)
-                    setCartesFiltres(data)
-                }
+            const rep = await fetch(`${serveur}/inventaire/${user.id}`, { headers: { Authorization: `Bearer ${token}` } })
+            if (rep.ok) {
+                const data = await rep.json()
+                setInventaire(data)
+                setCartesFiltres(data)
             }
         }
         getInventaire()
@@ -40,10 +36,10 @@ export default function VentesBazaar() {
 
     async function getOffresCarte(idCarte) {
         const rep = await fetch(`${serveur}/venteBazaar/${idCarte}`, { headers: { Authorization: `Bearer ${token}` } })
-        if (rep.ok){
+        if (rep.ok) {
             const data = await rep.json()
             // si data est vide
-            if (Object.keys(data).length === 0 && data.constructor === Object){
+            if (Object.keys(data).length === 0 && data.constructor === Object) {
                 return "Aucune offre de vente pour cette carte"
             }
 
@@ -101,7 +97,110 @@ export default function VentesBazaar() {
     }, [nomCarte, mana, dmg, rarete, vie, inventaire])
 
     return (
-        <>
-        </>
+        <main className="content-left-spacing">
+            <div className="container">
+                <div className="section">
+                    <div className="columns">
+                        <div className="column has-text-centered">
+                            <h1 className="title">Bazaar | Ventes</h1><br />
+                        </div>
+                    </div>
+                    {/* label et filtre pour le nom de la carte */}
+                    <div className="columns">
+                        <div className="field is-horizontal">
+                            <div className="field-label is-normal">
+                                <label className="label">Carte</label>
+                            </div>
+                            <div className="field-body">
+                                <div className="field">
+                                    <p className="control is-expanded">
+                                        <input className="input" type="text" placeholder="Nom de la carte" onChange={(e) => setNomCarte(e.target.value)} />
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {/* label et filtre pour la rareté de la carte */}
+                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                            <div className="field-label is-normal">
+                                <label className="label">Rareté</label>
+                            </div>
+                            <div className="field-body">
+                                <div className="field">
+                                    <div className="control" style={{ minWidth: "100px" }}>
+                                        <div className="select is-fullwidth">
+                                            <select onChange={(e) => setRarete(e.target.value)}>
+                                                <option></option>
+                                                {/* value de 1-4 pour check comme dans la bd */}
+                                                <option value={1}>Commun</option>
+                                                <option value={2}>Rare</option>
+                                                <option value={3}>Epique</option>
+                                                <option value={4}>Légendaire</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* label et filtre pour le mana de la carte */}
+                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                            <div className="field-label is-normal">
+                                <label className="label">Mana</label>
+                            </div>
+                            <div className="field-body">
+                                <div className="field">
+                                    <div className="control" style={{ minWidth: "75px" }}>
+                                        <div className="is-fullwidth">
+                                            <input className="input" type="number" min={"0"} max={"10"} onChange={(e) => setMana(e.target.value)} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* label et filtre pour l'attaque de la carte */}
+                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                            <div className="field-label is-normal">
+                                <label className="label">Attaque</label>
+                            </div>
+                            <div className="field-body">
+                                <div className="field">
+                                    <div className="control" style={{ minWidth: "75px" }}>
+                                        <div className="is-fullwidth">
+                                            <input className="input" type="number" min={"0"} max={"100"} onChange={(e) => setDmg(e.target.value)} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* label et filtre pour la vie de la carte */}
+                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                            <div className="field-label is-normal">
+                                <label className="label">Vie</label>
+                            </div>
+                            <div className="field-body">
+                                <div className="field">
+                                    <div className="control" style={{ minWidth: "75px" }}>
+                                        <div className="is-fullwidth">
+                                            <input className="input" type="number" min={"1"} max={"100"} onChange={(e) => setVie(e.target.value)} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {cartesFiltres != null &&
+                        <div className="inventory-cards-grid">
+                            {cartesFiltres.map((carte) => (
+                                <Card
+                                    key={carte.id_carte}
+                                    carte={carte}
+                                    onClick={() => setCarteSelectionnee(carte)}
+                                />
+                            ))}
+                        </div>
+                    }
+                </div>
+            </div>
+        </main>
     )
 }
+
