@@ -1,11 +1,11 @@
 import { pool } from "./../db/pool.js"
 import express from "express"
+import { checkAuth, checkOwnerOrAdmin } from "../middlewares/checkAuth.js"
 
 const router = express.Router()
 
-
 // Route pour get l'inventaire de cartes d'un utilisateur
-router.get("/inventaire/:id_user", async (req, res) => {
+router.get("/inventaire/:id_user", checkAuth, checkOwnerOrAdmin, async (req, res) => {
     try {
         const id_user = req.params.id_user;
         const result = await pool.query("SELECT * FROM inventaire_carte WHERE id_utilisateur = $1", [id_user]);
@@ -21,7 +21,7 @@ router.get("/inventaire/:id_user", async (req, res) => {
 
 // Route pour ajouter une carte à l'inventaire d'un utilisateur
 // Si la carte existe déjà, on incrémente la quantité au lieu d'échouer
-router.post("/carteInventaire/:id_user/:id_carte", async (req, res) => {
+router.post("/carteInventaire/:id_user/:id_carte", checkAuth, checkOwnerOrAdmin, async (req, res) => {
     try {
         const id_user = req.params.id_user;
         const id_carte = req.params.id_carte;
@@ -41,7 +41,7 @@ router.post("/carteInventaire/:id_user/:id_carte", async (req, res) => {
 })
 
 // Route pour supprimer une carte de l'inventaire d'un utilisateur
-router.delete("/carteInventaire/:id_user/:id_carte", async (req, res) => {
+router.delete("/carteInventaire/:id_user/:id_carte", checkAuth, checkOwnerOrAdmin, async (req, res) => {
     try {
         const id_user = req.params.id_user;
         const id_carte = req.params.id_carte;
