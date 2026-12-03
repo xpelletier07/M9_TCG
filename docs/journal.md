@@ -185,3 +185,36 @@
     - *William :* Combat - Implémentation des liste de matchmaking et son visuel, la création des parties privées et modification du modal (double work).
 - **Blocages :** Aucun
 - **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!) et faire de pull request beaucoup plus petit (Autour de 500 lignes de code + 500 lignes de CSS).
+
+## Semaine 12-2 | Jeudi 26 novembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Combat - Terminée l'implémentation de capacité spéciale.
+    - *Alek :* Bazaar - Mise en vente des cartes.
+    - *Marco :* Bazaar - Finalisation du bazaar achat (changement de plan asvec restructuration et modification du frontend)
+    - *Lotfi :* 1/2 de l'historique de combat
+    - *William :* Combat - A ajouté les cartes manquantes et actualisé les modales.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!) + changement d'organisation du bazaar pour faire diverse page pour le bazaar (accueil, achat et vente).
+
+## Semaine 13-1 | Lundi 30 novembre 2026
+- **Absence :** tout le monde
+- **Avancées :** 
+    - *Xavier :* Combat - Systeme de skills.
+    - *Alek :* Bazaar - Rien
+    - *Marco :* Bazaar - La restructuration du bazaar.
+    - *Lotfi :* Combat - Rien
+    - *William :* Combat - Rien
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
+
+## Semaine 13-2 | Jeudi 3 décembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Combat - Budget pour les cartes.
+    - *Alek :* Bazaar - 1/2 du frontend de bazaar vente.
+    - *Marco :* Bazaar - 3/4 du frontend de bazaar accueil et achat.
+    - *Lotfi :* Combat - finalisation de l'historique de combat et ajout d'un label d'alerte.
+    - *William :* Fix le middleware d'authentification.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
