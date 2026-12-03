@@ -1380,7 +1380,8 @@ test("POST /inventory/decks accepte un nom de 30 caractères et le trim", async 
     })
 
     assert.equal(response.status, 201)
-    assert.deepEqual(queryParams, [7, "x".repeat(30)])
+    // Sans image envoyée, le deck est créé avec une image vide (colonne image not null)
+    assert.deepEqual(queryParams, [7, "x".repeat(30), ""])
 })
 
 test("POST /inventory/decks retourne 500 sur erreur de base de données", async () => {
@@ -1879,6 +1880,105 @@ test("DELETE /pack/:id retourne 500 sur erreur de base de données", async () =>
         assert.equal(response.status, 500)
         assert.equal(body.error, "Erreur serveur")
     })
+})
+const carteLegendaire = {
+    nomCarte: "Dragon test",
+    image: "https://example.com/dragon.png",
+    description: "Un dragon",
+    rarete: "4",
+    valeur: "100",
+    mana: "7",
+    health: "8",
+    damage: "6",
+}
+
+test("POST /collection/card refuse une carte qui dépasse son budget de capacités", async () => {
+    setQueryResult({ rows: [{ id_carte: 1 }], rowCount: 1 })
+    const { response, body } = await request("/collection/card", {
+        method: "POST",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({ ...carteLegendaire, rarete: "2", capacites: { ralliement: 3 } }),
+    })
+    assert.equal(response.status, 400)
+    assert.ok(body.erreurs.some((e) => e.path === "capacites" && e.msg.includes("budget")), JSON.stringify(body))
+})
+
+test("POST /collection/card enregistre les capacités d'une rare dans son budget", async () => {
+    let params
+    setQueryResult(async (_sql, values) => {
+        params = values
+        return { rows: [{ id_carte: 1 }], rowCount: 1 }
+    })
+    const capacites = { vol: true, haste: true }
+    const { response } = await request("/collection/card", {
+        method: "POST",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({ ...carteLegendaire, rarete: "2", capacites }),
+    })
+    assert.equal(response.status, 201)
+    assert.deepEqual(JSON.parse(params.at(-1)), capacites)
+})
+
+test("POST /collection/card refuse une capacité hors catalogue ou un niveau invalide", async () => {
+    setQueryResult({ rows: [{ id_carte: 1 }], rowCount: 1 })
+    const { response, body } = await request("/collection/card", {
+        method: "POST",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({
+            ...carteLegendaire,
+            capacites: { furie_des_vents: true, inspiration: 9 },
+        }),
+    })
+    assert.equal(response.status, 400)
+    assert.ok(body.erreurs.some((e) => e.path === "capacites"), JSON.stringify(body))
+})
+
+test("POST /collection/card enregistre les capacités d'une légendaire", async () => {
+    let params
+    setQueryResult(async (_sql, values) => {
+        params = values
+        return { rows: [{ id_carte: 1 }], rowCount: 1 }
+    })
+    const capacites = { vol: true, inspiration: 3 }
+    const { response } = await request("/collection/card", {
+        method: "POST",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({ ...carteLegendaire, capacites }),
+    })
+    assert.equal(response.status, 201)
+    assert.deepEqual(JSON.parse(params.at(-1)), capacites)
+})
+
+test("PATCH /collection/:id refuse de baisser la rareté d'une carte à capacités", async () => {
+    setQueryResult({ rows: [{ rarete: 4, capacites: { ralliement: 3 } }], rowCount: 1 })
+    const { response, body } = await request("/collection/5", {
+        method: "PATCH",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({ rarete: 2 }),
+    })
+    assert.equal(response.status, 400)
+    assert.ok(body.erreurs.some((e) => e.msg.includes("budget")), JSON.stringify(body))
+})
+
+test("PATCH /collection/:id accepte de baisser la rareté si les capacités tiennent dans le budget", async () => {
+    setQueryResult({ rows: [{ id_carte: 5, rarete: 4, capacites: { vol: true } }], rowCount: 1 })
+    const { response, body } = await request("/collection/5", {
+        method: "PATCH",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({ rarete: 2 }),
+    })
+    assert.equal(response.status, 200, JSON.stringify(body))
+})
+
+test("PATCH /collection/:id refuse des capacités seules sur une carte commune", async () => {
+    setQueryResult({ rows: [{ rarete: 1, capacites: {} }], rowCount: 1 })
+    const { response, body } = await request("/collection/5", {
+        method: "PATCH",
+        headers: jsonHeaders(adminHeaders()),
+        body: JSON.stringify({ capacites: { haste: true, vol: true } }),
+    })
+    assert.equal(response.status, 400)
+    assert.ok(body.erreurs.some((e) => e.path === "capacites"), JSON.stringify(body))
 })
 
 // =============================================================

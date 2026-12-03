@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 
 import { API_BASE_URL } from "../config"
+import { budgetCapacites, coutCapacites, extraireCapacites, libelleCapacite, lireCapacites } from "../capacites.js"
+import { CapacitesEditor } from "./CapacitesEditor.jsx"
 import "../css/InventoryCards.css"
 
 const raretes = {
@@ -38,6 +40,7 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
             mana: carte.mana,
             health: carte.health,
             damage: carte.damage,
+            capacites: extraireCapacites(carte),
         });
 
         setIsEditing(isNew);
@@ -49,6 +52,11 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
         setForm((formActuel) => ({ ...formActuel, [name]: value }));
     }
 
+    function modifierCapacites(capacites) {
+        setForm((formActuel) => ({ ...formActuel, capacites }));
+    }
+
+    // fonction pour faire caller la route PATCH en backend lorsqu'on souhaite modifier les infos de la carte
     async function enregistrerModification() {
         setIsSubmitting(true);
         setErreur("");
@@ -77,7 +85,12 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
             }
             if (!reponse.ok) {
                 const resultat = await reponse.json();
-                throw new Error(resultat.message ?? resultat.error ?? "Impossible de modifier ou ajouter la carte");
+                throw new Error(
+                    resultat.erreurs?.map((e) => e.msg).join(" ") ||
+                    resultat.message ||
+                    resultat.error ||
+                    "Impossible de modifier ou ajouter la carte"
+                );
             }
             const carteModifiee = await reponse.json();
             onUpdated(carteModifiee);
@@ -114,15 +127,26 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
     function annulerModification() {
         if (isNew) { onClose(); return; }
         setForm({
-            nomCarte: carte.nom_carte, image: carte.image,
-            description: carte.description ?? "", rarete: carte.rarete,
-            valeur: carte.valeur, mana: carte.mana, health: carte.health, damage: carte.damage,
+            nomCarte: carte.nom_carte,
+            image: carte.image,
+            description: carte.description ?? "",
+            rarete: carte.rarete,
+            valeur: carte.valeur,
+            mana: carte.mana,
+            health: carte.health,
+            damage: carte.damage,
+            capacites: extraireCapacites(carte),
         });
         setErreur("");
         setIsEditing(false);
     }
 
     if (!carte || !form) return null
+
+    // Chaque rareté a un budget de points de capacités (voir capacites.js)
+    const budget = budgetCapacites(form.rarete)
+    const depasseBudget = coutCapacites(form.capacites) > budget
+    const capacites = lireCapacites(carte)
 
     const rareteKey = isEditing ? Number(form.rarete) : carte.rarete
     const color = rareteColors[rareteKey] ?? rareteColors[1]
@@ -153,7 +177,19 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
                         </div>
                         <div className="inventory-card__content">
                             <h3 id="card-modal-title" className="inventory-card__name">{carte.nom_carte}</h3>
-                            <p className="inventory-card__description">{carte.description}</p>
+                            {capacites.length > 0 && (
+                                <ul className="inventory-card__keywords">
+                                    {capacites.map((capacite) => (
+                                        <li key={capacite.id} className="inventory-card__keyword" title={capacite.texte}>
+                                            <span aria-hidden="true">{capacite.icone}</span>
+                                            {libelleCapacite(capacite)}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            {carte.description && (
+                                <p className="inventory-card__description">{carte.description}</p>
+                            )}
                             <div className="inventory-card__stats">
                                 <span className="inventory-card__stat inventory-card__stat--mana" title="Mana">
                                     <span>Mana</span><strong>{carte.mana}</strong>
@@ -347,6 +383,14 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
                         </div>
                     )}
 
+                    {/* Capacités (édition) : budget selon la rareté */}
+                    {isEditing && (
+                        <CapacitesEditor capacites={form.capacites} onChange={modifierCapacites} budget={budget} />
+                    )}
+                    {isEditing && depasseBudget && (
+                        <p className="help is-danger">Cette carte dépasse son budget de capacités : retire des capacités ou baisse leur niveau.</p>
+                    )}
+
                     {/* Erreur */}
                     {erreur && (
                         <div className="notification is-danger is-light mt-3" style={{ padding: '0.65rem 1rem' }}>
@@ -377,7 +421,7 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
                                     type="button"
                                     className={`card-detail-btn card-detail-btn--save ${isSubmitting ? 'is-loading' : ''}`}
                                     onClick={enregistrerModification}
-                                    disabled={isSubmitting}
+                                    disabled={isSubmitting || depasseBudget}
                                 >
                                     ✅ Enregistrer
                                 </button>
