@@ -77,7 +77,6 @@ export default function VentesBazaar() {
         }
     }, [token])
 
-
     // connexion socket.io pour le Bazaar
     useEffect(() => {
         const socket = io(API_BASE_URL)
