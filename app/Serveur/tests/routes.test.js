@@ -1972,7 +1972,10 @@ test("PATCH /collection/:id met à jour la description seule", async () => {
 test("POST /carteInventaire/:id_user/:id_carte retourne le bon message de succès", async () => {
     setQueryResult({ rows: [{ id_utilisateur: 7, id_carte: 5, quantite: 1 }], rowCount: 1 })
 
-    const { response, body } = await request("/carteInventaire/7/5", { method: "POST" })
+    const { response, body } = await request("/carteInventaire/7/5", {
+        method: "POST",
+        headers: authenticatedHeaders(),
+    })
 
     assert.equal(response.status, 201)
     assert.equal(body.message, "Carte ajoutée à l'inventaire")
@@ -1986,7 +1989,10 @@ test("POST /carteInventaire/:id_user/:id_carte initialise la quantité à 1 pour
         return { rows: [{ id_utilisateur: 7, id_carte: 5, quantite: 1 }], rowCount: 1 }
     })
 
-    const { response, body } = await request("/carteInventaire/7/5", { method: "POST" })
+    const { response, body } = await request("/carteInventaire/7/5", {
+        method: "POST",
+        headers: authenticatedHeaders(),
+    })
 
     assert.equal(response.status, 201)
     assert.equal(body.newCard.quantite, 1)
