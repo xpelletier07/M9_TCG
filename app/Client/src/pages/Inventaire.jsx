@@ -5,6 +5,8 @@ import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { CardModal } from '../components/Modals'
 import Card from '../components/Card'
+import FiltresCartes from '../components/FiltresCartes';
+import useFiltresCartes from '../hooks/useFiltresCartes';
 
 // Import Bulma CSS
 import 'bulma/css/bulma.min.css';
@@ -25,6 +27,7 @@ function Inventaire() {
     const [packEnOuverture, setPackEnOuverture] = useState(null)
     // récupérer le token du local storage
     const token = localStorage.getItem("token")
+    const { cartesFiltres, proprietes } = useFiltresCartes(cartes)
 
     // fonction pour obtenir les packs de l'utilisateur
     async function fetchPacks() {
@@ -239,15 +242,8 @@ function Inventaire() {
 
 
 
-            {/* Filtres */}
-            <div className="filters">
-                <div className="field filter-text">
-                    <label className="label">Filtres</label>
-                    <div className="control">
-                        <input className="input" type="text" placeholder="Text input" />
-                    </div>
-                </div>
-            </div>
+            {/* Boîte des filtres */}
+            <FiltresCartes sousTitre="INVENTAIRE" {...proprietes} />
 
             {/* Liste des Cartes */}
             <div className="cards-container">
@@ -273,9 +269,15 @@ function Inventaire() {
                     </div>
                 )}
 
+                {!loading && !erreur && cartes.length > 0 && cartesFiltres.length === 0 && (
+                    <div className="cards-empty">
+                        <p>Aucune carte ne correspond aux filtres.</p>
+                    </div>
+                )}
+
                 {!loading && !erreur && cartes.length > 0 && (
                     <div className="inventory-cards-grid">
-                        {cartes.map((carte) => (
+                        {cartesFiltres.map((carte) => (
                             <Card
                                 key={carte.id_carte}
                                 carte={carte}
