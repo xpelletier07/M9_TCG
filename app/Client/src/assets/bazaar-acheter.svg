@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">
+  <rect width="600" height="300" fill="#334155"/>
+  <!-- panier d'achat rempli de cartes -->
+  <g stroke="#e2e8f0" stroke-width="5" fill="#64748b">
+    <rect x="190" y="55" width="70" height="105" rx="8" transform="rotate(-14 225 108)"/>
+    <rect x="265" y="40" width="70" height="105" rx="8"/>
+    <rect x="340" y="55" width="70" height="105" rx="8" transform="rotate(14 375 108)"/>
+  </g>
+  <path d="M95 70h55l45 150h215l42-105H165" fill="none" stroke="#f8fafc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#f8fafc"><circle cx="225" cy="258" r="19"/><circle cx="385" cy="258" r="19"/></g>
+  <g fill="#fbbf24"><circle cx="70" cy="230" r="26"/><circle cx="530" cy="70" r="30"/><circle cx="515" cy="235" r="20"/></g>
+</svg>

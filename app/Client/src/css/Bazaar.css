@@ -69,3 +69,74 @@
   max-width: 100%;
   margin: 0 auto 1.25rem;
 }
+
+/* Accueil du Bazaar : les deux gros boutons côte à côte (empilés sur petit écran) */
+.bazaar-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.bazaar-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 24px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Filtre de couleur par-dessus l'image */
+.bazaar-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--filtre);
+}
+
+.bazaar-action--acheter {
+  --filtre: rgba(22, 163, 74, 0.68);
+}
+
+.bazaar-action--vendre {
+  --filtre: rgba(220, 38, 38, 0.68);
+}
+
+.bazaar-action span {
+  position: relative;
+  color: #fff;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 800;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+
+.bazaar-action:hover,
+.bazaar-action:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(2, 8, 20, 0.35);
+}
+
+.bazaar-action:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Boîte des logs : la liste défile à l'intérieur quand elle devient longue */
+.bazaar-log__liste {
+  max-height: 360px;
+  overflow: auto;
+}
+
+html.tcg-dark .bazaar-historique-vente td {
+  color: #7ee2b4;
+}
+
+html.tcg-dark .bazaar-historique-achat td {
+  color: #ff9aae;
+}
