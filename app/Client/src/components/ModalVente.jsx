@@ -1,155 +1,78 @@
 import { useEffect, useState } from "react"
 
 import { API_BASE_URL } from "../config"
+import Card from "./Card";
 
-const raretes = {
-    1: "Commun",
-    2: "Rare",
-    3: "Épique",
-    4: "Légendaire",
-}
-const [form, setForm] = useState(null)
+export function VentesModal({ carte, token, onClose, offres }) {
+    const [quantite, setQuantite] = useState(null)
 
-
-export function CardModal({ carte, token, onClose, }) {
     useEffect(() => {
+        // si pas de carte sélectionnée, retourne rien
         if (!carte) return;
-        setForm({
-            nomCarte: carte.nom_carte,
-            image: carte.image,
-            description: carte.description ?? "",
-            rarete: carte.rarete,
-            valeur: carte.valeur,
-            mana: carte.mana,
-            health: carte.health,
-            damage: carte.damage,
-        });
+        console.log(carte)
     }, [carte]);
+
+
+    async function sell(prix, qte) {
+        for (let i = 0; i < qte; i++) {
+            const rep = await fetch(`${serveur}/venteBazaar/${carte.id_carte}`, {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ "prix": prix })
+            })
+        }
+        // si jamais un problème, affiche dans la console
+        if (!rep.ok) {
+            console.log("Erreur lors de la mise en vente")
+        }
+    }
+
+    // si pas de carte sélectionnée, retourne rien pour pas crash
+    if (!carte) return
 
     return (
         <div className="modal is-active" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
             <div className="modal-background" onClick={onClose} />
             <div className="modal-card">
-                <header className="modal-card-head">
-                    {isEditing ? (
-                        <input
-                            id="card-modal-title"
-                            className="input"
-                            type="text"
-                            name="nomCarte"
-                            value={form.nomCarte}
-                        />
-                    ) : (
-                        <p id="card-modal-title" className="modal-card-title">{carte.nom_carte}</p>
-                    )}
-                    <button type="button" className="delete" aria-label="Fermer" onClick={onClose} />
-                </header>
-                <section className="modal-card-body">
-                    {isEditing && (
-                        <div className="field">
-                            <label className="label" htmlFor="card-image">URL de l'image</label>
-                            <div className="control">
-                                <input
-                                    id="card-image"
-                                    className="input"
-                                    type="text"
-                                    name="image"
-                                    value={form.image}
-                                    onChange={modifierChamp}
-                                />
-                            </div>
-                        </div>
-                    )}
-                    <figure className="image mb-5">
-                        <img
-                            src={isEditing ? form.image : carte.image}
-                            alt={`Image de la carte ${isEditing ? form.nomCarte : carte.nom_carte}`}
-                        />
-                    </figure>
-                    {isEditing ? (
-                        <div className="field">
-                            <label className="label" htmlFor="card-description">Description</label>
-                            <div className="control">
-                                <textarea
-                                    id="card-description"
-                                    className="textarea"
-                                    name="description"
-                                    value={form.description}
-                                    onChange={modifierChamp}
-                                />
-                            </div>
-                        </div>
-                    ) : (
-                        carte.description && <p className="mb-5">{carte.description}</p>
-                    )}
-                    <div className="columns is-multiline">
-                        <div className="column is-half">
-                            <strong>Rareté :</strong>{" "}
-                            {isEditing ? (
-                                <div className="select is-fullwidth">
-                                    <select name="rarete" value={form.rarete} onChange={modifierChamp}>
-                                        <option value={1}>Commun</option>
-                                        <option value={2}>Rare</option>
-                                        <option value={3}>Épique</option>
-                                        <option value={4}>Légendaire</option>
-                                    </select>
+                <div className="columns is-vcentered">
+                    <div className="column is-narrow">
+                        <figure className="image" style={{ width: "200px" }}>
+                            <Card carte={carte} />
+                        </figure>
+                    </div>
+                    <div className="column">
+                        <h2 className="title is-3">{carte.nom_carte}</h2>
+                        <div className="columns is-mobile is-multiline is-vcentered">
+                            {offres.map((o) =>
+                                <div className="column is-12">
+                                    <span className="is-size-6">{o.prix}</span>
                                 </div>
-                            ) : (
-                                raretes[carte.rarete] ?? carte.rarete
                             )}
                         </div>
-                        <div className="column is-half">
-                            <strong>Mana :</strong>{" "}
-                            {isEditing ? (
-                                <input className="input" type="number" name="mana" min={"0"} max={"10"}
-                                    value={form.mana} onChange={modifierChamp} />) : carte.mana}
-                        </div>
-                        <div className="column is-half">
-                            <strong>Attaque :</strong>{" "}
-                            {isEditing ? (
-                                <input className="input" type="number" name="damage" min={"0"} max={"1000"}
-                                    value={form.damage} onChange={modifierChamp} />) : carte.damage}
-                        </div>
-                        <div className="column is-half">
-                            <strong>Vie :</strong>{" "}
-                            {isEditing ? (
-                                <input className="input" type="number" name="health" min={"1"} max={"1000"}
-                                    value={form.health} onChange={modifierChamp} />) : carte.health}
-                        </div>
-                        <div className="column is-half">
-                            <strong>Valeur :</strong>{" "}
-                            {isEditing ? (
-                                <input className="input" type="number" name="valeur" min={"1"} max={"1000"}
-                                    value={form.valeur} onChange={modifierChamp} />) : carte.valeur}
-                        </div>
                     </div>
-                </section>
-                {erreur && (
-                    <div className="notification is-danger">
-                        {erreur}
-                    </div>
-                )}
+                </div>
                 <footer className="modal-card-foot">
-                    {!isEditing && (
-                        <button type="button" className="button" onClick={onClose}>Fermer</button>
-                    )}
-                    {/* si on est admin et PAS en mode d'édition, les bouttons sont pour entrer dans le mode édition ou pour delete */}
-                    {isAdmin && !isEditing && (
-                        <>
-                            <button type="button" className="button is-warning" style={{ 'margin-left': '0.5em' }} onClick={() => setIsEditing(true)}>Modifier</button>
-                            <button type="button" className="button is-danger" style={{ 'margin-left': '0.5em' }} onClick={supprimerCarte} disabled={isSubmitting}>Supprimer</button>
-                        </>
-                    )}
-                    {/* si on est admin et EN mode d'édition, bouttons sont pour enregistrer ou annuler */}
-                    {isAdmin && isEditing && (
-                        <>
-                            <button type="button" className={`button is-primary ${isSubmitting ? "is-loading" : ""}`} style={{ 'margin-left': '0.5em' }}
-                                onClick={enregistrerModification} disabled={isSubmitting}>
-                                Enregistrer
-                            </button>
-                            <button type="button" className="button" style={{ 'margin-left': '0.5em' }} onClick={annulerModification} disabled={isSubmitting}>Annuler</button>
-                        </>
-                    )}
+                    {/* options de ventes (1$ moins cher que l'offre la moins chère ou au même prix) */}
+                    <button type="button" className="button" onClick={sell(offres[0].prix - 1, quantite)} style={{ 'margin-left': '0.5em' }}>Vendre 1$ moins cher</button>
+                    <button type="button" className="button" onClick={sell(offres[0].prix, quantite)} style={{ 'margin-left': '0.5em' }}>Vendre au même prix</button>
+                    <button type="button" className="button" onClick={onClose} style={{ 'margin-left': '0.5em' }}>Fermer</button>
+                    <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                        <div className="field-label is-normal">
+                            <label className="label">Quantité</label>
+                        </div>
+                        <div className="field-body">
+                            <div className="field">
+                                <div className="control" style={{ minWidth: "75px" }}>
+                                    <div className="is-fullwidth">
+                                        <input className="input" type="number" min={"1"} max={"100"} onChange={(e) => setQuantite(e.target.value)} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </footer>
             </div>
         </div>

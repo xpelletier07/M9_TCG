@@ -4,6 +4,8 @@ import Card from "../components/Card";
 import "../css/Bazaar.css";
 import { io } from "socket.io-client";
 import { API_BASE_URL } from "../config"
+import { CardModal } from "../components/Modals";
+import { VentesModal } from "../components/ModalVente";
 
 export default function VentesBazaar() {
     const { user } = useAuth()
@@ -17,7 +19,7 @@ export default function VentesBazaar() {
     const [vie, setVie] = useState("")
     const [carteSelectionnee, setCarteSelectionnee] = useState(null)
     const [offres, setOffres] = useState([])
-    const [quantites, setQuantites] = useState({})
+    const [quantites, setQuantites] = useState(null)
     const token = localStorage.getItem("token")
 
     // doit peut etre ajouter qqch pour re-fetch quand on vends une carte pour updater l'inventaire
@@ -34,6 +36,7 @@ export default function VentesBazaar() {
         getInventaire()
     }, [token])
 
+    // fonction pour fetch les offres d'une carte avec son id
     async function getOffresCarte(idCarte) {
         const rep = await fetch(`${serveur}/venteBazaar/${idCarte}`, { headers: { Authorization: `Bearer ${token}` } })
         if (rep.ok) {
@@ -42,7 +45,7 @@ export default function VentesBazaar() {
             if (Object.keys(data).length === 0 && data.constructor === Object) {
                 return "Aucune offre de vente pour cette carte"
             }
-
+            setOffres(data)
         }
     }
 
@@ -193,9 +196,14 @@ export default function VentesBazaar() {
                                 <Card
                                     key={carte.id_carte}
                                     carte={carte}
-                                    onClick={() => setCarteSelectionnee(carte)}
+                                    onClick={() => {
+                                        setCarteSelectionnee(carte)
+                                        getOffresCarte(carte.id_carte)
+                                    }}
                                 />
                             ))}
+                            {/* si l'on sélection une carte, le modal s'ouvre */}
+                            <VentesModal carte={carteSelectionnee} token={token} onClose={() => setCarteSelectionnee(null)} offres={offres} />
                         </div>
                     }
                 </div>
