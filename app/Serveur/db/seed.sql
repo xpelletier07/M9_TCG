@@ -26,3 +26,23 @@ values
   ('Belle pro moment', 'https://imgs.search.brave.com/AplNxDUoDF5PCln6JDPv-aEbINciPiMK9IOYTuqg4VA/rs:fit:500:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMud2l4c3RhdGlj/LmNvbS9tZWRpYS82/ZmU5ODNfN2FkMDNk/M2U1ZTM5NDg2ZTg4/N2Y5NDQwNWMxYjZj/ODB-bXYyLnBuZy92/MS9maWxsL3dfOTgw/LGhfNjUzLGFsX2Ms/cV85MCx1c21fMC42/Nl8xLjAwXzAuMDEs/ZW5jX2F2aWYscXVh/bGl0eV9hdXRvL2xv/Z28lMjBMYSUyMGJl/bGxlJTIwUHJvdmlu/Y2UlMjBBdXRoZXRp/cXVlLnBuZw',
   'You found me in a belle pro moment of my life', ARRAY[1, 2, 3], 10)
 ON CONFLICT DO NOTHING;
+
+-- insérer des cartes dans l'inventaire du joueur par défaut
+INSERT INTO inventaire_carte VALUES
+(1, 1),
+(1, 2, 2),
+(1, 3, 3)
+ON CONFLICT DO NOTHING;
+
+
+-- ventes démo
+INSERT INTO ventes
+  (id_vendeur, id_carte, prix)
+VALUES
+  (1, 1, 69),
+  (1, 1, 70),
+  (1, 1, 71),
+  (1, 1, 72),
+  (1, 1, 73),
+  (1, 1, 74)
+ON CONFLICT DO NOTHING;
