@@ -230,6 +230,7 @@ router.post(
             )
 
             await client.query("commit")
+            broadcastBazaarUpdate(idCarte)
             res.status(200).json({ id_carte: idCarte, quantite, total, nb_offres: achats.length, credits: debit.rows[0].credits })
         } catch (error) {
             try { await client.query("rollback") } catch { /* connexion déjà fermée */ }
