@@ -18,6 +18,7 @@ import Decks from './pages/Decks.jsx'
 import ClaimCarte from './pages/ClaimCarte.jsx'
 import Settings from './pages/Settings.jsx'
 import VentesBazaar from './pages/VentesBazaar.jsx'
+import VentesBazaar from './pages/VentesBazaar.jsx'
 
 function Routeur() {
     return (
