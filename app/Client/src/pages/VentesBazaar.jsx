@@ -77,6 +77,7 @@ export default function VentesBazaar() {
         }
     }, [token])
 
+
     // connexion socket.io pour le Bazaar
     useEffect(() => {
         const socket = io(API_BASE_URL)
@@ -122,8 +123,8 @@ export default function VentesBazaar() {
                 <div className="section">
                     <div className="columns">
                         <div className="column has-text-centered">
-                            <Link to="/bazaar" className="button mb-4">← Retour au Bazaar</Link>
                             <h1 className="title">Bazaar | Ventes</h1><br />
+                            <Link to="/bazaar" className="button mb-4">← Retour au Bazaar</Link>
                         </div>
                     </div>
                     <div>
@@ -277,3 +278,4 @@ export default function VentesBazaar() {
         </main >
     )
 }
+
