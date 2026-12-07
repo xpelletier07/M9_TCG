@@ -30,7 +30,7 @@ create table if not exists carte (
     image TEXT not null,
     description varchar(255),
     rarete int not null,
-    valeur float not null,
+    valeur int not null,
     mana int not null,
     health int not null,
     damage int not null
