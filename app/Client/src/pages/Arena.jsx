@@ -30,6 +30,7 @@ function Arena() {
   const myUserIdRef = useRef(user?.id ?? null)
   const isChatOpenRef = useRef(false)
   const resultTimerRef = useRef(null)
+  const combatEndedRef = useRef(false)
   const previewTimerRef = useRef(null)
   const toastTimerRef = useRef(null)
   const [connectionStatus, setConnectionStatus] = useState('Connexion...')
@@ -78,6 +79,7 @@ function Arena() {
     socket.on('combat:game-state', (state) => enqueue(state))
     socket.on('combat:action-error', ({ message: errorMessage }) => showToast(errorMessage))
     socket.on('combat:ended', (ended) => {
+      combatEndedRef.current = true
       const result = {
         result: ended.winnerUserId === myUserIdRef.current ? 'victory' : 'defeat',
         reason: ended.reason,
@@ -104,7 +106,12 @@ function Arena() {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current)
       previewTimerRef.current = setTimeout(() => setMessagePreview(null), 4000)
     })
-    socket.on('combat:left', () => navigate('/combat', { replace: true }))
+    socket.on('combat:left', () => {
+      // Lors d'un abandon, le serveur envoie `combat:left` juste après
+      // `combat:ended`. Le joueur qui abandonne doit quand même voir son
+      // résultat avant de retourner au lobby.
+      if (!combatEndedRef.current) navigate('/combat', { replace: true })
+    })
     socket.on('combat:error', ({ message: errorMessage }) => {
       setConnectionStatus(errorMessage)
       navigate('/combat', { replace: true })
@@ -114,6 +121,7 @@ function Arena() {
 
     return () => {
       socket.disconnect()
+      combatEndedRef.current = false
       clearTimeout(previewTimerRef.current)
       clearTimeout(resultTimerRef.current)
       clearTimeout(toastTimerRef.current)
