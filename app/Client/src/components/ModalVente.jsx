@@ -4,7 +4,9 @@ import { API_BASE_URL } from "../config"
 import Card from "./Card";
 
 export function VentesModal({ carte, token, onClose, offres }) {
-    const [quantite, setQuantite] = useState(null)
+    const [quantite, setQuantite] = useState(1)
+
+    let prixVente = offres.length ? offres[0].prix : carte?.valeur
 
     useEffect(() => {
         // si pas de carte sélectionnée, retourne rien
@@ -15,7 +17,7 @@ export function VentesModal({ carte, token, onClose, offres }) {
 
     async function sell(prix, qte) {
         for (let i = 0; i < qte; i++) {
-            const rep = await fetch(`${serveur}/venteBazaar/${carte.id_carte}`, {
+            const rep = await fetch(`${API_BASE_URL}/venteBazaar/${carte.id_carte}`, {
                 method: "POST",
                 headers: {
                     'Content-Type': 'application/json',
@@ -23,10 +25,12 @@ export function VentesModal({ carte, token, onClose, offres }) {
                 },
                 body: JSON.stringify({ "prix": prix })
             })
-        }
-        // si jamais un problème, affiche dans la console
-        if (!rep.ok) {
-            console.log("Erreur lors de la mise en vente")
+            // si jamais un problème, affiche dans la console
+            if (!rep.ok) {
+                console.log("Erreur lors de la mise en vente")
+                return
+            }
+            onClose
         }
     }
 
@@ -47,7 +51,7 @@ export function VentesModal({ carte, token, onClose, offres }) {
                         <h2 className="title is-3">{carte.nom_carte}</h2>
                         <div className="columns is-mobile is-multiline is-vcentered">
                             {offres.map((o) =>
-                                <div className="column is-12">
+                                <div className="column is-12" key={o.id_transaction}>
                                     <span className="is-size-6">{o.prix}</span>
                                 </div>
                             )}
@@ -56,9 +60,9 @@ export function VentesModal({ carte, token, onClose, offres }) {
                 </div>
                 <footer className="modal-card-foot">
                     {/* options de ventes (1$ moins cher que l'offre la moins chère ou au même prix) */}
-                    <button type="button" className="button" onClick={sell(offres[0].prix - 1, quantite)} style={{ 'margin-left': '0.5em' }}>Vendre 1$ moins cher</button>
-                    <button type="button" className="button" onClick={sell(offres[0].prix, quantite)} style={{ 'margin-left': '0.5em' }}>Vendre au même prix</button>
-                    <button type="button" className="button" onClick={onClose} style={{ 'margin-left': '0.5em' }}>Fermer</button>
+                    <button type="button" className="button" onClick={() => sell(prixVente - 1, quantite)} style={{ marginLeft: '0.5em' }}>1$ moins cher</button>
+                    <button type="button" className="button" onClick={() => sell(prixVente, quantite)} style={{ marginLeft: '0.5em' }}>Même prix</button>
+                    <button type="button" className="button" onClick={onClose} style={{ marginLeft: '0.5em' }}>Fermer</button>
                     <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
                         <div className="field-label is-normal">
                             <label className="label">Quantité</label>
@@ -67,7 +71,7 @@ export function VentesModal({ carte, token, onClose, offres }) {
                             <div className="field">
                                 <div className="control" style={{ minWidth: "75px" }}>
                                     <div className="is-fullwidth">
-                                        <input className="input" type="number" min={"1"} max={"100"} onChange={(e) => setQuantite(e.target.value)} />
+                                        <input className="input" type="number" min={1} max={carte.quantite} value={quantite} onChange={(e) => setQuantite(e.target.value)} />
                                     </div>
                                 </div>
                             </div>
