@@ -49,6 +49,8 @@ router.get('/:id', checkAuth, async (req, res) => {
 
 // POST nouvelle offre de vente sur le Bazaar
 router.post('/:id', checkAuth, async (req, res) => {
+    let client
+    let transactionActive = false
     try {
         const idCarte = Number(req.params.id)
         const idUser = Number(req.user.id)
@@ -56,30 +58,49 @@ router.post('/:id', checkAuth, async (req, res) => {
         if (req.body.prix === null || req.body.prix === undefined || !Number.isFinite(prix) || prix < 0) {
             return res.status(400).json({ error: "Veuillez donner un prix positif pour l'offre de vente." })
         }
-        // let puisqu'on doit faire plusieurs requettes à la bd
-        let reponse = await pool.query(`
-            SELECT quantite FROM inventaire_carte WHERE id_utilisateur = $1 AND id_carte = $2
-            `, [idUser, idCarte])
-        // si la carte n'existe pas dans l'inventaire du joueur
-        if (reponse.rowCount === 0 || reponse.rows[0].quantite < 1) {
+
+        client = await pool.connect()
+        await client.query("BEGIN")
+        transactionActive = true
+
+        // Décrémente l'inventaire tant qu'il reste au moins un exemplaire après la vente.
+        let reponse = await client.query(`
+            UPDATE inventaire_carte
+            SET quantite = quantite - 1
+            WHERE id_utilisateur = $1 AND id_carte = $2 AND quantite > 1
+            RETURNING id_carte`, [idUser, idCarte])
+
+        // La contrainte quantite > 0 interdit de conserver une ligne à zéro.
+        if (reponse.rowCount === 0) {
+            reponse = await client.query(`
+                DELETE FROM inventaire_carte
+                WHERE id_utilisateur = $1 AND id_carte = $2 AND quantite = 1
+                RETURNING id_carte`, [idUser, idCarte])
+        }
+
+        if (reponse.rowCount === 0) {
+            await client.query("ROLLBACK")
+            transactionActive = false
             return res.status(400).json({ error: "Vous n'avez pas cette carte dans votre inventaire" })
         }
-        // enleve un exemplaire de la carte de l'inventaire de l'utilisateur, rajoute encore le quantité > 0 pour etre sur qu'il n'y a pas de bug avec le await d'avant
-        reponse = await pool.query(`UPDATE inventaire_carte SET quantite = quantite - 1 WHERE id_utilisateur = $1 AND id_carte = $2 AND quantite > 0`, [idUser, idCarte])
-        // si jamais une erreur et rien n'a été updaté
-        if (reponse.rowCount === 0) {
-            return res.status(400).json({ error: "Erreur lors de la mise à jour en base de données" })
-        }
-        // ajoute l'offre de vente
-        reponse = await pool.query(`
-            INSERT INTO ventes (id_vendeur, id_carte, prix) 
-            VALUES ($1, $2, $3)`, [idUser, idCarte, prix])
+
+        reponse = await client.query(`
+            INSERT INTO ventes (id_vendeur, id_carte, prix)
+            VALUES ($1, $2, $3)
+            RETURNING *`, [idUser, idCarte, prix])
+
+        await client.query("COMMIT")
+        transactionActive = false
         broadcastBazaarUpdate(idCarte)
         return res.status(201).json(reponse.rows[0])
     }
     catch (error) {
+        if (transactionActive) await client.query("ROLLBACK")
         console.error("Erreur dans POST /venteBazaar/:id", error)
         res.status(500).json({ error: "Erreur serveur" })
+    }
+    finally {
+        client?.release()
     }
 })
 
