@@ -44,7 +44,7 @@ test("GET /venteBazaar/me exige une authentification", async () => {
     assert.equal(body.error, "Authentification requise")
 })
 
-test("GET /venteBazaar/me retourne les offres du joueur connecté", async () => {
+test("GET /venteBazaar/me retourne les offres ouvertes du joueur connecté", async () => {
     const offres = [
         { id_transaction: 10, id_vendeur: 7, id_carte: 2, prix: 15 },
         { id_transaction: 11, id_vendeur: 7, id_carte: 3, prix: 20 },
@@ -223,8 +223,10 @@ test("DELETE /venteBazaar/:id retourne 404 si l'offre n'appartient pas au joueur
     assert.deepEqual(params, [7, 12])
 })
 
-test("DELETE /venteBazaar/:id remet la carte supprimée dans l'inventaire", async () => {
+test("DELETE /venteBazaar/:id remet la carte dans l'inventaire et diffuse la mise à jour", async () => {
     const appels = []
+    const evenements = []
+    setBazaarIo({ emit: (...args) => evenements.push(args) })
     const carte = { id_utilisateur: 7, id_carte: 2, quantite: 3 }
     setQueryResult((sql, params) => {
         const texte = sql.replace(/\s+/g, " ").trim()
@@ -244,6 +246,10 @@ test("DELETE /venteBazaar/:id remet la carte supprimée dans l'inventaire", asyn
     assert.deepEqual(body.deletedCard, carte)
     assert.deepEqual(appels[0].params, [7, 12])
     assert.deepEqual(appels[1].params, [7, 2])
+    assert.equal(evenements.length, 1)
+    assert.equal(evenements[0][0], "bazaar:updated")
+    assert.equal(evenements[0][1].id_carte, 2)
+    assert.equal(typeof evenements[0][1].timestamp, "number")
 })
 
 test("DELETE /venteBazaar/:id retourne 500 sur erreur de base de données", async () => {
