@@ -120,6 +120,9 @@ code {
 /* Conteneur principal des pages secondaires (à droite de la sidebar) */
 .content-left-spacing {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 5rem);
   text-align: left;
 }
@@ -999,8 +1002,10 @@ html.tcg-dark .feature-status-label {
 
 .inventory-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
   margin-bottom: 0.5rem;
 }
 
@@ -1110,7 +1115,7 @@ html.tcg-dark .filters .select::after {
 /* Responsive */
 @media (max-width: 1024px) {
   .content-left-spacing {
-    padding: 1.5rem 2rem; /* marges réduites sur petits écrans pour laisser plus de place au contenu */
+    padding: 1.25rem; /* marges réduites sur petits écrans pour laisser plus de place au contenu */
   }
 
   .inventory-title {
