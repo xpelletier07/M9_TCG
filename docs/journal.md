@@ -218,3 +218,14 @@
     - *William :* Fix le middleware d'authentification.
 - **Blocages :** Aucun
 - **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
+
+## Semaine 14-1 | Lundi 7 décembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Merge combat dans dev et fix quelques issues du prof.
+    - *Alek :* Bazaar - 93% de bazaar vente.
+    - *Marco :* Le filtre et achats bazaar (manque juste a faire le merge avec dev pour finaliser).
+    - *Lotfi :* Rien
+    - *William :* Vérification que la route de Lotfi aille le middleware.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
