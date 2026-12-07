@@ -10,7 +10,9 @@ router.get('/me', checkAuth, async (req, res) => {
     try {
         const idUser = req.user.id
         const result = await pool.query(`
-            select * from ventes where id_vendeur = $1`, [idUser])
+            SELECT v.id_transaction, v.prix, c.nom_carte FROM ventes v INNER JOIN carte c ON c.id_carte = v.id_carte
+            WHERE v.id_vendeur = $1 AND v.id_acheteur IS NULL
+            ORDER BY v.date_mise_en_vente DESC`, [idUser])
         if (result.rowCount === 0) {
             return res.status(200).json({})
         }
@@ -107,15 +109,15 @@ router.post('/:id', checkAuth, async (req, res) => {
 
 // DELETE pour retirer une offre de vente
 // TODO changer le middleware pour s'assurer que c'est l'utilisateur qui retire son offre de vente a la place de l'avoir dans la requete?
-router.delete('/:id', checkAuth, async (req, res)=>{
+router.delete('/:id', checkAuth, async (req, res) => {
     try {
         const idOffre = Number(req.params.id)
         const idUser = Number(req.user.id)
         const reponse = await pool.query(`
             DELETE FROM ventes WHERE id_vendeur = $1 AND id_transaction = $2
-            RETURNING id_carte`, [idUser, idOffre] )
+            RETURNING id_carte`, [idUser, idOffre])
         if (reponse.rowCount === 0) {
-            res.status(404).json({error: "Offre non trouvée dans la base de données"})
+            res.status(404).json({ error: "Offre non trouvée dans la base de données" })
         }
         else {
             // remets la carte dans l'inventaire du joueur. 
@@ -124,12 +126,13 @@ router.delete('/:id', checkAuth, async (req, res)=>{
                 VALUES ($1, $2, 1)
                 ON CONFLICT (id_utilisateur, id_carte)
                 DO UPDATE SET quantite = inventaire_carte.quantite + 1`,
-            [idUser, reponse.rows[0].id_carte]
-        );
+                [idUser, reponse.rows[0].id_carte]
+            );
+            broadcastBazaarUpdate(reponse.rows[0].id_carte)
             res.json({ message: "Offre retirée du bazaar", deletedCard: result.rows[0] });
         }
-        }
-catch (error) {
+    }
+    catch (error) {
         console.error("Erreur dans DELETE /venteBazaar/:id", error)
         res.status(500).json({ error: "Erreur serveur" })
     }
