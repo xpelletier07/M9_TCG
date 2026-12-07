@@ -10,7 +10,7 @@ import { VentesModal } from "../components/ModalVente";
 export default function VentesBazaar() {
     const { user } = useAuth()
     const serveur = API_BASE_URL
-    const [cartesFiltres, setCartesFiltres] = useState(null)
+    const [cartesFiltres, setCartesFiltres] = useState([])
     const [inventaire, setInventaire] = useState([])
     const [nomCarte, setNomCarte] = useState("")
     const [mana, setMana] = useState("")
@@ -29,8 +29,18 @@ export default function VentesBazaar() {
             const rep = await fetch(`${serveur}/inventaire/${user.id}`, { headers: { Authorization: `Bearer ${token}` } })
             if (rep.ok) {
                 const data = await rep.json()
-                setInventaire(data)
-                setCartesFiltres(data)
+                const entrees = data.cartes || []
+                const cartes = await Promise.all(
+                    entrees.map(async (entree) => {
+                        const reponseCarte = await fetch(`${serveur}/api/card/${entree.id_carte}`, {
+                            headers: { Authorization: `Bearer ${token}` }
+                        })
+                        if (!reponseCarte.ok) return null
+                        const carte = await reponseCarte.json()
+                        return { ...carte, quantite: entree.quantite }
+                    })
+                )
+                setInventaire(cartes.filter((carte) => carte !== null))
             }
         }
         getInventaire()
@@ -41,11 +51,7 @@ export default function VentesBazaar() {
         const rep = await fetch(`${serveur}/venteBazaar/${idCarte}`, { headers: { Authorization: `Bearer ${token}` } })
         if (rep.ok) {
             const data = await rep.json()
-            // si data est vide
-            if (Object.keys(data).length === 0 && data.constructor === Object) {
-                return "Aucune offre de vente pour cette carte"
-            }
-            setOffres(data)
+            setOffres(Array.isArray(data) ? data : [])
         }
     }
 
