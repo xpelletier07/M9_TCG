@@ -29,7 +29,7 @@ ON CONFLICT DO NOTHING;
 
 -- insérer des cartes dans l'inventaire du joueur par défaut
 INSERT INTO inventaire_carte VALUES
-(1, 1),
+(1, 1, 1),
 (1, 2, 2),
 (1, 3, 3)
 ON CONFLICT DO NOTHING;
