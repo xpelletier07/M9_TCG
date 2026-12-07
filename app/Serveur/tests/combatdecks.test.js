@@ -37,23 +37,23 @@ function row(overrides = {}) {
     }
 }
 
-test("isDeckValid true for 50 owned cards", () => {
+test("isDeckValid retourne true pour 50 cartes possédées", () => {
     assert.equal(isDeckValid([row({ quantite_deck: 30 }), row({ id_carte: 2, quantite_deck: 20 })]), true)
 })
 
-test("isDeckValid false for 49", () => {
+test("isDeckValid retourne false pour 49 cartes", () => {
     assert.equal(isDeckValid([row({ quantite_deck: 49 })]), false)
 })
 
-test("isDeckValid false for 51", () => {
+test("isDeckValid retourne false pour 51 cartes", () => {
     assert.equal(isDeckValid([row({ quantite_deck: 51, quantite_dispo: 60 })]), false)
 })
 
-test("isDeckValid false when quantite_deck > quantite_dispo", () => {
+test("isDeckValid retourne false quand quantite_deck > quantite_dispo", () => {
     assert.equal(isDeckValid([row({ quantite_deck: 40 }), row({ id_carte: 2, quantite_deck: 10, quantite_dispo: 9 })]), false)
 })
 
-test("pickDeckImage picks highest mana then rarity then lowest id", () => {
+test("pickDeckImage choisit le mana le plus élevé, puis la rareté, puis le plus petit id", () => {
     const cards = [
         { id_carte: 5, nom_carte: "A", image: "a", mana: 3, rarete: 4 },
         { id_carte: 4, nom_carte: "B", image: "b", mana: 7, rarete: 2 },
@@ -64,17 +64,17 @@ test("pickDeckImage picks highest mana then rarity then lowest id", () => {
     assert.equal(pickDeckImage([]), null)
 })
 
-test("loadDeckCards returns null when quantity insufficient", async () => {
+test("loadDeckCards retourne null quand la quantité est insuffisante", async () => {
     setQueryResult({ rows: [row({ quantite_deck: 50, quantite_dispo: 10 })], rowCount: 1 })
     assert.equal(await loadDeckCards(7, 1), null)
 })
 
-test("loadDeckCards returns null when deck not found", async () => {
+test("loadDeckCards retourne null quand le deck est introuvable", async () => {
     setQueryResult({ rows: [], rowCount: 0 })
     assert.equal(await loadDeckCards(7, 99), null)
 })
 
-test("loadDeckCards expands quantities into 50 unique instanceIds", async () => {
+test("loadDeckCards déplie les quantités en 50 instanceIds uniques", async () => {
     let params
     setQueryResult(async (sql, p) => {
         params = p
@@ -93,12 +93,12 @@ test("loadDeckCards expands quantities into 50 unique instanceIds", async () => 
     assert.deepEqual(cards[0].capacites, {})
 })
 
-test("GET /combat/decks requires auth", async () => {
+test("GET /combat/decks exige une authentification", async () => {
     const { response } = await request("/combat/decks")
     assert.equal(response.status, 401)
 })
 
-test("GET /combat/decks returns only valid decks with image", async () => {
+test("GET /combat/decks retourne uniquement les decks valides avec leur image", async () => {
     setQueryResult({
         rows: [
             row({ id_deck: 1, nom_deck: "Valide", quantite_deck: 40 }),
@@ -114,10 +114,40 @@ test("GET /combat/decks returns only valid decks with image", async () => {
     ])
 })
 
-test("GET /combat/decks returns 500 on sql error", async () => {
+test("GET /combat/decks retourne 500 sur erreur SQL", async () => {
     setQueryError()
     await withSilentErrors(async () => {
         const { response, body } = await request("/combat/decks", { headers: authenticatedHeaders() })
+        assert.equal(response.status, 500)
+        assert.deepEqual(body, { error: "Erreur serveur" })
+    })
+})
+
+test("GET /combat/history exige une authentification", async () => {
+    const { response } = await request("/combat/history")
+    assert.equal(response.status, 401)
+})
+
+test("GET /combat/history retourne l'historique de combat du joueur", async () => {
+    const historyRows = [
+        { id_combat: 2, date_combat: "2026-12-06T20:00:00.000Z", adversaire: "Alice", resultat: "Victoire" },
+        { id_combat: 1, date_combat: "2026-12-05T18:30:00.000Z", adversaire: "Bob", resultat: "Défaite" },
+    ]
+    let params
+    setQueryResult(async (sql, p) => {
+        params = p
+        return { rows: historyRows, rowCount: historyRows.length }
+    })
+    const { response, body } = await request("/combat/history", { headers: authenticatedHeaders() })
+    assert.equal(response.status, 200)
+    assert.deepEqual(params, [7])
+    assert.deepEqual(body, historyRows)
+})
+
+test("GET /combat/history retourne 500 sur erreur SQL", async () => {
+    setQueryError()
+    await withSilentErrors(async () => {
+        const { response, body } = await request("/combat/history", { headers: authenticatedHeaders() })
         assert.equal(response.status, 500)
         assert.deepEqual(body, { error: "Erreur serveur" })
     })
