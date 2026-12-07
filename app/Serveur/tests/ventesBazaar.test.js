@@ -144,25 +144,29 @@ test("POST /venteBazaar/:id refuse une carte absente de l'inventaire", async () 
     assert.equal(body.error, "Vous n'avez pas cette carte dans votre inventaire")
 })
 
-test("POST /venteBazaar/:id refuse une carte dont la quantité est nulle", async () => {
-    setQueryResult({ rows: [{ quantite: 0 }], rowCount: 1 })
-    const { response, body } = await creerOffre(2, { prix: 10 })
-    assert.equal(response.status, 400)
-    assert.equal(body.error, "Vous n'avez pas cette carte dans votre inventaire")
-})
-
-test("POST /venteBazaar/:id gère la disparition concurrente de la carte", async () => {
-    setQueryResult((sql) => {
-        if (/select quantite from inventaire_carte/i.test(sql)) {
-            return { rows: [{ quantite: 1 }], rowCount: 1 }
-        }
+test("POST /venteBazaar/:id supprime la ligne d'inventaire pour vendre le dernier exemplaire", async () => {
+    const appels = []
+    const offre = { id_transaction: 12, id_vendeur: 7, id_carte: 2, prix: 10 }
+    setQueryResult((sql, params) => {
+        const texte = sql.replace(/\s+/g, " ").trim()
+        appels.push({ sql: texte, params })
+        if (/^update inventaire_carte/i.test(texte)) return { rows: [], rowCount: 0 }
+        if (/^delete from inventaire_carte/i.test(texte)) return { rows: [{ id_carte: 2 }], rowCount: 1 }
+        if (/^insert into ventes/i.test(texte)) return { rows: [offre], rowCount: 1 }
         return { rows: [], rowCount: 0 }
     })
 
     const { response, body } = await creerOffre(2, { prix: 10 })
 
-    assert.equal(response.status, 400)
-    assert.equal(body.error, "Erreur lors de la mise à jour en base de données")
+    assert.equal(response.status, 201)
+    assert.deepEqual(body, offre)
+    assert.deepEqual(appels.map(({ sql }) => sql), [
+        "BEGIN",
+        "UPDATE inventaire_carte SET quantite = quantite - 1 WHERE id_utilisateur = $1 AND id_carte = $2 AND quantite > 1 RETURNING id_carte",
+        "DELETE FROM inventaire_carte WHERE id_utilisateur = $1 AND id_carte = $2 AND quantite = 1 RETURNING id_carte",
+        "INSERT INTO ventes (id_vendeur, id_carte, prix) VALUES ($1, $2, $3) RETURNING *",
+        "COMMIT",
+    ])
 })
 
 test("POST /venteBazaar/:id retire la carte, crée l'offre et diffuse la mise à jour", async () => {
@@ -173,8 +177,7 @@ test("POST /venteBazaar/:id retire la carte, crée l'offre et diffuse la mise à
     setQueryResult((sql, params) => {
         const texte = sql.replace(/\s+/g, " ").trim()
         appels.push({ sql: texte, params })
-        if (/^select quantite from inventaire_carte/i.test(texte)) return { rows: [{ quantite: 2 }], rowCount: 1 }
-        if (/^update inventaire_carte/i.test(texte)) return { rows: [], rowCount: 1 }
+        if (/^update inventaire_carte/i.test(texte)) return { rows: [{ id_carte: 2 }], rowCount: 1 }
         if (/^insert into ventes/i.test(texte)) return { rows: [offre], rowCount: 1 }
         return { rows: [], rowCount: 0 }
     })
@@ -183,7 +186,8 @@ test("POST /venteBazaar/:id retire la carte, crée l'offre et diffuse la mise à
 
     assert.equal(response.status, 201)
     assert.deepEqual(body, offre)
-    assert.deepEqual(appels.map(({ params }) => params), [[7, 2], [7, 2], [7, 2, 10]])
+    assert.deepEqual(appels.filter(({ params }) => params).map(({ params }) => params), [[7, 2], [7, 2, 10]])
+    assert.equal(appels.some(({ sql }) => /^delete from inventaire_carte/i.test(sql)), false)
     assert.equal(evenements.length, 1)
     assert.equal(evenements[0][0], "bazaar:updated")
     assert.equal(evenements[0][1].id_carte, 2)
