@@ -36,13 +36,15 @@ ON CONFLICT DO NOTHING;
 
 
 -- ventes démo
+-- seulement si la table est vide, pour ne pas dupliquer les offres si le script est relancé
 INSERT INTO ventes
   (id_vendeur, id_carte, prix)
-VALUES
+SELECT * FROM (VALUES
   (1, 1, 69),
   (1, 1, 70),
   (1, 1, 71),
   (1, 1, 72),
   (1, 1, 73),
   (1, 1, 74)
-ON CONFLICT DO NOTHING;
+) AS demo
+WHERE NOT EXISTS (SELECT 1 FROM ventes);

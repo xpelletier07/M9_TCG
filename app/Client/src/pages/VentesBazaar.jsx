@@ -6,67 +6,68 @@ import "../css/Bazaar.css";
 import { io } from "socket.io-client";
 import { API_BASE_URL } from "../config"
 import { VentesModal } from "../components/ModalVente";
+import FiltresCartes from "../components/FiltresCartes";
+import useFiltresCartes from "../hooks/useFiltresCartes";
 
 export default function VentesBazaar() {
     const { user } = useAuth()
-    const [cartesFiltres, setCartesFiltres] = useState([])
     const [inventaire, setInventaire] = useState([])
-    const [nomCarte, setNomCarte] = useState("")
-    const [mana, setMana] = useState("")
-    const [dmg, setDmg] = useState("")
-    const [rarete, setRarete] = useState("")
-    const [vie, setVie] = useState("")
+    const { cartesFiltres, proprietes } = useFiltresCartes(inventaire)
     const [carteSelectionnee, setCarteSelectionnee] = useState(null)
     const [offres, setOffres] = useState([])
     const [activeTab, setActiveTab] = useState("vendre")
     const [sellOffers, setSellOffers] = useState([])
     const token = localStorage.getItem("token")
 
-    async function getSaleOffers() {
-        const rep = await fetch(`${API_BASE_URL}/venteBazaar/me`, { headers: { Authorization: `Bearer ${token}` } })
-        if (rep.ok) {
-            const data = await rep.json()
-            setSellOffers(data)
-        }
-    }
+    // changer la version relance le chargement de l'inventaire et des offres de ventes
+    const [version, setVersion] = useState(0)
+    const rafraichir = useCallback(() => setVersion((v) => v + 1), [])
 
     // fonction pour retirer une offre de vente (utilisé dans le tab "offres")
     async function deleteSellOffer(idOffre) {
-        const rep = await fetch(`${API_BASE_URL}/venteBazaar/${idOffre}`, {
+        await fetch(`${API_BASE_URL}/venteBazaar/${idOffre}`, {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${token}` }
         })
-        if (rep.ok) {
-            // refresh les offres de ventes lorsqu'on annule une offre
-            getSaleOffers()
-        }
+        // refresh même en cas d'échec : l'offre a peut-être été vendue entre-temps
+        rafraichir()
     }
 
-    // doit peut etre ajouter qqch pour re-fetch quand on vends une carte pour updater l'inventaire
-    // fetch les cartes de l'inventaire & les offres de ventes du joueur 
+    // fetch les cartes de l'inventaire & les offres de ventes du joueur
     useEffect(() => {
+        // ignore les réponses d'un chargement remplacé par un plus récent
+        let annule = false
+        const headers = { Authorization: `Bearer ${token}` }
+
+        async function getSaleOffers() {
+            const rep = await fetch(`${API_BASE_URL}/venteBazaar/me`, { headers })
+            if (rep.ok) {
+                const data = await rep.json()
+                if (!annule) setSellOffers(data)
+            }
+        }
+
         async function getInventaire() {
-            const rep = await fetch(`${API_BASE_URL}/inventaire/${user.id}`, { headers: { Authorization: `Bearer ${token}` } })
+            const rep = await fetch(`${API_BASE_URL}/inventaire/${user.id}`, { headers })
             if (rep.ok) {
                 const data = await rep.json()
                 const entrees = data.cartes || []
                 const cartes = await Promise.all(
                     entrees.map(async (entree) => {
-                        const reponseCarte = await fetch(`${API_BASE_URL}/api/card/${entree.id_carte}`, {
-                            headers: { Authorization: `Bearer ${token}` }
-                        })
+                        const reponseCarte = await fetch(`${API_BASE_URL}/api/card/${entree.id_carte}`, { headers })
                         if (!reponseCarte.ok) return null
                         const carte = await reponseCarte.json()
                         return { ...carte, quantite: entree.quantite }
                     })
                 )
-                setInventaire(cartes.filter((carte) => carte !== null))
+                if (!annule) setInventaire(cartes.filter((carte) => carte !== null))
             }
         }
-        // call de la fonction pour obtenir les offres de ventes
+
         getSaleOffers()
         getInventaire()
-    }, [token, user.id])
+        return () => { annule = true }
+    }, [token, user.id, version])
 
     // fonction pour fetch les offres d'une carte avec son id
     const getOffresCarte = useCallback(async (idCarte) => {
@@ -83,8 +84,10 @@ export default function VentesBazaar() {
         const socket = io(API_BASE_URL)
         const idCarteSelectionnee = carteSelectionnee?.id_carte
 
-        // Recharge les prix seulement si l'événement concerne la carte ouverte.
         function handleBazaarUpdate({ id_carte }) {
+            // une de nos offres a pu être créée, retirée ou achetée
+            rafraichir()
+            // Recharge les prix seulement si l'événement concerne la carte ouverte.
             if (Number(id_carte) === Number(idCarteSelectionnee)) {
                 getOffresCarte(id_carte)
             }
@@ -95,27 +98,8 @@ export default function VentesBazaar() {
             socket.off("bazaar:updated", handleBazaarUpdate)
             socket.disconnect()
         }
-    }, [carteSelectionnee?.id_carte, getOffresCarte])
+    }, [carteSelectionnee?.id_carte, getOffresCarte, rafraichir])
 
-
-    // useEffect pour filtrer les cartes de l'inventaire, change lorsqu'un des filtres est changé
-    useEffect(() => {
-        function filtrerCartes() {
-            // si pas encore loadé, return pour ne pas faire crash
-            if (inventaire === null) return
-            // reset le filtre
-            let resultats = inventaire
-            // applique les filtres de toutes les options en premier, puis le nom
-            if (mana !== "") { resultats = resultats.filter((a) => a.mana == mana) }
-            if (dmg !== "") { resultats = resultats.filter((a) => a.damage == dmg) }
-            if (rarete !== "") { resultats = resultats.filter((a) => a.rarete == rarete) }
-            if (vie !== "") { resultats = resultats.filter((a) => a.health == vie) }
-            // cherche tous les cartes qui ont le nom choisi, appliqué par dessus les autres filtres
-            if (nomCarte !== "") { resultats = resultats.filter((a) => a.nom_carte.toLowerCase().includes(nomCarte.toLowerCase())) }
-            setCartesFiltres(resultats)
-        }
-        filtrerCartes()
-    }, [nomCarte, mana, dmg, rarete, vie, inventaire])
 
     return (
         <main className="content-left-spacing">
@@ -134,97 +118,12 @@ export default function VentesBazaar() {
                                     <a onClick={() => setActiveTab("vendre")}>Vendre mes cartes</a>
                                 </li>
                                 <li className={activeTab === "offres" ? "is-active" : ""}>
-                                    <a onClick={() => setActiveTab("offres")}>Mes offres de vente</a>
+                                    <a onClick={() => { setActiveTab("offres"); rafraichir() }}>Mes offres de vente</a>
                                 </li>
                             </ul>
                         </div>
-                        {/* Si l'on est dans l'onglet pour vendre ses cartes */}
-                        {activeTab === "vendre" && (
-                            <>
-                                {/* label et filtre pour le nom de la carte */}
-                                <div className="columns">
-                                    <div className="field is-horizontal">
-                                        <div className="field-label is-normal">
-                                            <label className="label">Carte</label>
-
-                                        </div>
-                                        <div className="field-body">
-                                            <div className="field">
-                                                <p className="control is-expanded">
-                                                    <input className="input" type="text" placeholder="Nom de la carte" onChange={(e) => setNomCarte(e.target.value)} />
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* label et filtre pour la rareté de la carte */}
-                                <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
-                                    <div className="field-label is-normal">
-                                        <label className="label">Rareté</label>
-                                    </div>
-                                    <div className="field-body">
-                                        <div className="field">
-                                            <div className="control" style={{ minWidth: "100px" }}>
-                                                <div className="select is-fullwidth">
-                                                    <select onChange={(e) => setRarete(e.target.value)}>
-                                                        <option></option>
-                                                        {/* value de 1-4 pour check comme dans la bd */}
-                                                        <option value={1}>Commun</option>
-                                                        <option value={2}>Rare</option>
-                                                        <option value={3}>Epique</option>
-                                                        <option value={4}>Légendaire</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* label et filtre pour le mana de la carte */}
-                                <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
-                                    <div className="field-label is-normal">
-                                        <label className="label">Mana</label>
-                                    </div>
-                                    <div className="field-body">
-                                        <div className="field">
-                                            <div className="control" style={{ minWidth: "75px" }}>
-                                                <div className="is-fullwidth">
-                                                    <input className="input" type="number" min={"0"} max={"10"} onChange={(e) => setMana(e.target.value)} />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* label et filtre pour l'attaque de la carte */}
-                                <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
-                                    <div className="field-label is-normal">
-                                        <label className="label">Attaque</label>
-                                    </div>
-                                    <div className="field-body">
-                                        <div className="field">
-                                            <div className="control" style={{ minWidth: "75px" }}>
-                                                <div className="is-fullwidth">
-                                                    <input className="input" type="number" min={"0"} max={"100"} onChange={(e) => setDmg(e.target.value)} />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* label et filtre pour la vie de la carte */}
-                                <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
-                                    <div className="field-label is-normal">
-                                        <label className="label">Vie</label>
-                                    </div>
-                                    <div className="field-body">
-                                        <div className="field">
-                                            <div className="control" style={{ minWidth: "75px" }}>
-                                                <div className="is-fullwidth">
-                                                    <input className="input" type="number" min={"1"} max={"100"} onChange={(e) => setVie(e.target.value)} />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </>)}
+                        {/* Boîte des filtres, seulement dans l'onglet pour vendre ses cartes */}
+                        {activeTab === "vendre" && <FiltresCartes sousTitre="VENTES" {...proprietes} />}
                         {cartesFiltres != null && activeTab === "vendre" &&
                             <div className="inventory-cards-grid">
                                 {cartesFiltres.map((carte) => (
@@ -239,10 +138,14 @@ export default function VentesBazaar() {
                                     />
                                 ))}
                                 {/* si l'on sélection une carte, le modal s'ouvre */}
-                                <VentesModal carte={carteSelectionnee} token={token} onClose={() => setCarteSelectionnee(null)} offres={offres} />
+                                <VentesModal key={carteSelectionnee?.id_carte} carte={carteSelectionnee} token={token} onClose={() => setCarteSelectionnee(null)} onVente={rafraichir} offres={offres} />
                             </div>
                         }
                     </div>
+
+                    {activeTab === "vendre" && inventaire.length > 0 && cartesFiltres.length === 0 &&
+                        <p className="has-text-centered">Aucune carte ne correspond aux filtres.</p>
+                    }
 
                     {/* Onglet pour voir ses offres actives */}
                     {activeTab === "offres" && sellOffers !== null && (
