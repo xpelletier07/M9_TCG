@@ -5,6 +5,11 @@ import { broadcastBazaarUpdate } from './../services/bazaarRealTimeService.js'
 
 const router = express.Router()
 
+// Les ids et les prix sont des colonnes int dans la base de données
+function estEntierPositif(valeur) {
+    return Number.isInteger(valeur) && valeur > 0 && valeur <= 2147483647
+}
+
 // GET obtenir ses offres de ventes actives
 router.get('/me', checkAuth, async (req, res) => {
     try {
@@ -13,12 +18,8 @@ router.get('/me', checkAuth, async (req, res) => {
             SELECT v.id_transaction, v.prix, c.nom_carte FROM ventes v INNER JOIN carte c ON c.id_carte = v.id_carte
             WHERE v.id_vendeur = $1 AND v.id_acheteur IS NULL
             ORDER BY v.date_mise_en_vente DESC`, [idUser])
-        if (result.rowCount === 0) {
-            return res.status(200).json({})
-        }
-        else {
-            return res.status(200).json(result.rows)
-        }
+        // toujours un tableau (vide si aucune offre) pour que le client puisse faire .map
+        return res.status(200).json(result.rows)
     }
     catch (error) {
         console.error("Erreur dans GET /venteBazaar/me", error)
@@ -30,6 +31,9 @@ router.get('/me', checkAuth, async (req, res) => {
 router.get('/:id', checkAuth, async (req, res) => {
     try {
         const id = Number(req.params.id)
+        if (!estEntierPositif(id)) {
+            return res.status(400).json({ error: "Identifiant de carte invalide" })
+        }
         // prends aussi si == null puisque lorsqu'une offre est completée on mets l'id de l'acheteur
         // le filtre du prix a priorité mais si 2 offres au même prix, filtre ensuite la plus vielle en premier
         const result = await pool.query(`
@@ -57,7 +61,10 @@ router.post('/:id', checkAuth, async (req, res) => {
         const idCarte = Number(req.params.id)
         const idUser = Number(req.user.id)
         const prix = Number(req.body.prix)
-        if (req.body.prix === null || req.body.prix === undefined || !Number.isFinite(prix) || prix < 0) {
+        if (!estEntierPositif(idCarte)) {
+            return res.status(400).json({ error: "Identifiant de carte invalide" })
+        }
+        if (!estEntierPositif(prix)) {
             return res.status(400).json({ error: "Veuillez donner un prix positif pour l'offre de vente." })
         }
 
@@ -110,31 +117,50 @@ router.post('/:id', checkAuth, async (req, res) => {
 // DELETE pour retirer une offre de vente
 // TODO changer le middleware pour s'assurer que c'est l'utilisateur qui retire son offre de vente a la place de l'avoir dans la requete?
 router.delete('/:id', checkAuth, async (req, res) => {
+    let client
+    let transactionActive = false
     try {
         const idOffre = Number(req.params.id)
         const idUser = Number(req.user.id)
-        const reponse = await pool.query(`
-            DELETE FROM ventes WHERE id_vendeur = $1 AND id_transaction = $2
+        if (!estEntierPositif(idOffre)) {
+            return res.status(400).json({ error: "Identifiant d'offre invalide" })
+        }
+
+        client = await pool.connect()
+        await client.query("BEGIN")
+        transactionActive = true
+
+        // id_acheteur IS NULL : une offre déjà vendue ne peut plus être retirée (sinon la carte est dupliquée)
+        const reponse = await client.query(`
+            DELETE FROM ventes WHERE id_vendeur = $1 AND id_transaction = $2 AND id_acheteur IS NULL
             RETURNING id_carte`, [idUser, idOffre])
         if (reponse.rowCount === 0) {
-            res.status(404).json({ error: "Offre non trouvée dans la base de données" })
+            await client.query("ROLLBACK")
+            transactionActive = false
+            return res.status(404).json({ error: "Offre non trouvée dans la base de données" })
         }
-        else {
-            // remets la carte dans l'inventaire du joueur. 
-            const result = await pool.query(`
-                INSERT INTO inventaire_carte (id_utilisateur, id_carte, quantite)
-                VALUES ($1, $2, 1)
-                ON CONFLICT (id_utilisateur, id_carte)
-                DO UPDATE SET quantite = inventaire_carte.quantite + 1`,
-                [idUser, reponse.rows[0].id_carte]
-            );
-            broadcastBazaarUpdate(reponse.rows[0].id_carte)
-            res.json({ message: "Offre retirée du bazaar", deletedCard: result.rows[0] });
-        }
+
+        // remets la carte dans l'inventaire du joueur.
+        const idCarte = reponse.rows[0].id_carte
+        const result = await client.query(`
+            INSERT INTO inventaire_carte (id_utilisateur, id_carte, quantite)
+            VALUES ($1, $2, 1)
+            ON CONFLICT (id_utilisateur, id_carte)
+            DO UPDATE SET quantite = inventaire_carte.quantite + 1
+            RETURNING *`, [idUser, idCarte])
+
+        await client.query("COMMIT")
+        transactionActive = false
+        broadcastBazaarUpdate(idCarte)
+        return res.json({ message: "Offre retirée du bazaar", deletedCard: result.rows[0] })
     }
     catch (error) {
+        if (transactionActive) await client.query("ROLLBACK")
         console.error("Erreur dans DELETE /venteBazaar/:id", error)
         res.status(500).json({ error: "Erreur serveur" })
+    }
+    finally {
+        client?.release()
     }
 })
 

@@ -62,10 +62,10 @@ test("GET /venteBazaar/me retourne les offres ouvertes du joueur connecté", asy
     assert.deepEqual(params, [7])
 })
 
-test("GET /venteBazaar/me retourne un objet vide si le joueur n'a aucune offre", async () => {
+test("GET /venteBazaar/me retourne un tableau vide si le joueur n'a aucune offre", async () => {
     const { response, body } = await request("/venteBazaar/me", { headers: authenticatedHeaders() })
     assert.equal(response.status, 200)
-    assert.deepEqual(body, {})
+    assert.deepEqual(body, [])
 })
 
 test("GET /venteBazaar/me retourne 500 sur erreur de base de données", async () => {
@@ -212,7 +212,7 @@ test("DELETE /venteBazaar/:id exige une authentification", async () => {
 test("DELETE /venteBazaar/:id retourne 404 si l'offre n'appartient pas au joueur", async () => {
     let params
     setQueryResult((sql, queryParams) => {
-        params = queryParams
+        if (queryParams) params = queryParams
         return { rows: [], rowCount: 0 }
     })
 
@@ -244,8 +244,11 @@ test("DELETE /venteBazaar/:id remet la carte dans l'inventaire et diffuse la mis
     assert.equal(response.status, 200)
     assert.equal(body.message, "Offre retirée du bazaar")
     assert.deepEqual(body.deletedCard, carte)
-    assert.deepEqual(appels[0].params, [7, 12])
-    assert.deepEqual(appels[1].params, [7, 2])
+    assert.equal(appels[0].sql, "BEGIN")
+    assert.match(appels[1].sql, /and id_acheteur is null/i)
+    assert.deepEqual(appels[1].params, [7, 12])
+    assert.deepEqual(appels[2].params, [7, 2])
+    assert.equal(appels[3].sql, "COMMIT")
     assert.equal(evenements.length, 1)
     assert.equal(evenements[0][0], "bazaar:updated")
     assert.equal(evenements[0][1].id_carte, 2)
@@ -259,4 +262,18 @@ test("DELETE /venteBazaar/:id retourne 500 sur erreur de base de données", asyn
         assert.equal(response.status, 500)
         assert.equal(body.error, "Erreur serveur")
     })
+})
+
+for (const prix of [0, "", 1.5]) {
+    test(`POST /venteBazaar/:id refuse le prix ${JSON.stringify(prix)}`, async () => {
+        const { response } = await creerOffre(2, { prix })
+        assert.equal(response.status, 400)
+    })
+}
+
+test("les routes /venteBazaar/:id refusent un identifiant non numérique", async () => {
+    const lecture = await request("/venteBazaar/abc", { headers: authenticatedHeaders() })
+    const creation = await creerOffre("abc", { prix: 10 })
+    const retrait = await retirerOffre("abc")
+    assert.deepEqual([lecture, creation, retrait].map(({ response }) => response.status), [400, 400, 400])
 })
