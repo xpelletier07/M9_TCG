@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { after, before, beforeEach, test } from "node:test"
+import { setBazaarIo } from "../services/bazaarRealTimeService.js"
 import {
     authenticatedHeaders,
     jsonHeaders,
@@ -15,6 +16,7 @@ before(startTestServer)
 after(stopTestServer)
 
 beforeEach(() => {
+    setBazaarIo(null)
     setQueryResult({ rows: [], rowCount: 0 })
 })
 
@@ -196,8 +198,10 @@ test("POST /bazaar/acheter-moins-chers retourne 409 s'il n'y a pas assez d'exemp
     assert.equal(response.status, 409)
 })
 
-test("POST /bazaar/acheter-moins-chers prend les offres les moins chères et débite le total", async () => {
+test("POST /bazaar/acheter-moins-chers prend les offres les moins chères et diffuse la mise à jour", async () => {
     const appels = []
+    const evenements = []
+    setBazaarIo({ emit: (...args) => evenements.push(args) })
     setQueryResult((sql, params) => {
         const texte = sql.replace(/\s+/g, " ").trim()
         appels.push({ sql: texte, params })
@@ -216,4 +220,8 @@ test("POST /bazaar/acheter-moins-chers prend les offres les moins chères et dé
     assert.equal(body.nb_offres, 2)
     const ventes = appels.filter((a) => a.sql.startsWith("update ventes set id_acheteur"))
     assert.deepEqual(ventes.map((a) => a.params), [[7, 1], [7, 2]])
+    assert.equal(evenements.length, 1)
+    assert.equal(evenements[0][0], "bazaar:updated")
+    assert.equal(evenements[0][1].id_carte, 1)
+    assert.equal(typeof evenements[0][1].timestamp, "number")
 })
