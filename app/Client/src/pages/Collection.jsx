@@ -61,7 +61,7 @@ function Collection() {
     return (
         <main className="content-left-spacing">
             <div className="container">
-                <div className="section">
+                <div className="collection-page-section">
                     <div className="columns">
                         <div className="column has-text-centered">
                             <h1 className="title">Collection</h1>
