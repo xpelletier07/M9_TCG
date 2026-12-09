@@ -348,6 +348,11 @@
 }
 
 /* Variante utilisée dans la fenêtre modale (CardModal) */
+.modal.is-active {
+  z-index: 100;
+  padding: 1rem;
+}
+
 .card-modal-view {
   width: min(360px, 92vw);
   overflow: visible;
@@ -511,8 +516,8 @@
   display: flex;
   flex-direction: row;
   gap: 0;
-  width: min(900px, 94vw);
-  max-height: 90vh;
+  width: min(900px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
   overflow: hidden;
   margin: auto;
   border: 2px solid rgba(var(--card-accent-rgb), 0.72);
@@ -841,11 +846,12 @@
 }
 .card-detail-btn--cancel:hover { background: rgba(132, 179, 214, 0.15); }
 
-/* Responsive : empilé sur mobile */
-@media (max-width: 640px) {
+/* Responsive : empilé sur mobile et split-screen */
+@media (max-width: 768px) {
   .card-detail-panel {
     flex-direction: column;
-    max-height: 95vh;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
   }
 
   .card-detail-visual {
@@ -861,6 +867,7 @@
 
   .card-detail-info {
     padding: 1.25rem;
+    overflow-y: visible;
   }
 
   .card-detail-info__header {

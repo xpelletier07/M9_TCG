@@ -100,14 +100,14 @@ function Collection() {
     return (
         <main className="content-left-spacing">
             <div className="container">
-                <div className="section">
+                <div className="collection-page-section">
                     <div className="columns">
                         <div className="column has-text-centered">
                             <h1 className="title">Collection</h1><br />
                         </div>
                     </div>
                     {/* label et filtre pour le nom de la carte */}
-                    <div className="columns">
+                    <div className="collection-filters">
                         <div className="field is-horizontal">
                             <div className="field-label is-normal">
                                 <label className="label">Carte</label>
@@ -121,7 +121,7 @@ function Collection() {
                             </div>
                         </div>
                         {/* label et filtre pour la rareté de la carte */}
-                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                        <div className="field is-horizontal">
                             <div className="field-label is-normal">
                                 <label className="label">Rareté</label>
                             </div>
@@ -143,7 +143,7 @@ function Collection() {
                             </div>
                         </div>
                         {/* label et filtre pour le mana de la carte */}
-                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                        <div className="field is-horizontal">
                             <div className="field-label is-normal">
                                 <label className="label">Mana</label>
                             </div>
@@ -158,7 +158,7 @@ function Collection() {
                             </div>
                         </div>
                         {/* label et filtre pour l'attaque de la carte */}
-                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                        <div className="field is-horizontal">
                             <div className="field-label is-normal">
                                 <label className="label">Attaque</label>
                             </div>
@@ -173,7 +173,7 @@ function Collection() {
                             </div>
                         </div>
                         {/* label et filtre pour la vie de la carte */}
-                        <div className="field is-horizontal" style={{ paddingLeft: "20px" }}>
+                        <div className="field is-horizontal">
                             <div className="field-label is-normal">
                                 <label className="label">Vie</label>
                             </div>
