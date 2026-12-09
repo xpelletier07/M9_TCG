@@ -1222,3 +1222,33 @@ html.tcg-dark .arena-result {
 @keyframes arena-buff {
   40% { transform: scale(1.1); filter: drop-shadow(0 0 10px #22c55e); }
 }
+
+/* ---------- Présence : adversaire absent ou connexion perdue ---------- */
+.arena-presence-alert {
+  position: absolute;
+  top: 5.2rem;
+  left: 50%;
+  z-index: 73;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  transform: translateX(-50%);
+  padding: 0.55rem 1.1rem;
+  border: 1px solid #fcd34d;
+  border-radius: 14px;
+  background: #fef3c7;
+  color: #92400e;
+  box-shadow: 0 10px 24px rgba(146, 64, 14, 0.18);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.arena-presence-alert strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.arena-presence-alert.is-self {
+  border-color: #fca5a5;
+  background: #fee2e2;
+  color: #b91c1c;
+}

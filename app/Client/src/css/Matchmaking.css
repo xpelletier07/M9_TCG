@@ -1023,3 +1023,12 @@ html.tcg-dark .mm-chat { background: rgba(0, 0, 0, 0.18); }
   text-align: center;
   font-size: 0.85rem;
 }
+
+/* ---------- Présence de l'adversaire dans la salle d'attente ---------- */
+.mm-presence-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--mm-muted);
+  font-size: 0.8rem;
+}

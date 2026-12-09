@@ -47,12 +47,13 @@ app.get('/api/online-users', (req, res) => {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     try {
       const token = authHeader.split(' ')[1]
-      const decoded = jwt.decode(token)
-      if (decoded?.id) {
-        recordUserActivity(decoded.id)
+      // verify (et non decode) : un jeton forgé ne doit pas pouvoir gonfler le nombre de joueurs actifs
+      const payload = jwt.verify(token, process.env.JWT_SECRET)
+      if (payload?.id) {
+        recordUserActivity(payload.id)
       }
     } catch {
-      // ignore token decode errors
+      // jeton invalide ou expiré : la requête est traitée comme anonyme
     }
   }
 

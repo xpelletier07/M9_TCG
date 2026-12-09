@@ -59,6 +59,10 @@ export function CombatProvider({ children }) {
     })
     socket.on('combat:connected', ({ socketId: id }) => setSocketId(id))
     socket.on('combat:lobbies', ({ lobbies: list }) => setLobbies(list))
+    // Une partie attend notre retour (onglet rouvert, réseau rétabli) : on retourne dans l'arène pour la continuer
+    socket.on('combat:resume', ({ matchId }) => {
+      if (typeof matchId === 'string' && /^[A-Za-z0-9_-]+$/.test(matchId)) navigate(`/combat/${matchId}/arena`)
+    })
     socket.on('combat:joined', ({ matchId, isPrivate }) => {
       joinedMatchRef.current = matchId
       setRoomIsPrivate(Boolean(isPrivate))
