@@ -71,6 +71,7 @@ export default function Card({ carte, onClick, quantite = 1, className = '' }) {
                         {capacites.map((capacite) => (
                             <li key={capacite.id} className="inventory-card__keyword" title={libelleCapacite(capacite)} aria-label={libelleCapacite(capacite)}>
                                 <span aria-hidden="true">{capacite.icone}</span>
+                                {capacite.gradue && <span aria-hidden="true">{capacite.niveau}</span>}
                             </li>
                         ))}
                     </ul>

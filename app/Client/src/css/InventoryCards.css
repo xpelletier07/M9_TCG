@@ -1,3 +1,7 @@
+.collection-filters {
+  margin-bottom: 2rem;
+}
+
 .inventory-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -271,7 +275,7 @@
 }
 
 .inventory-card--collection .inventory-card__content {
-  flex: 0 0 11rem;
+  flex: 0 0 10rem;
   min-height: 0;
 }
 
