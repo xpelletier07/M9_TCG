@@ -533,6 +533,16 @@
   z-index: 10;
 }
 
+.card-detail-panel--vente {
+  flex-wrap: wrap;
+}
+
+.card-detail-panel--vente > .card-detail-actions {
+  flex: 0 0 100%;
+  margin-top: 0;
+  padding: 1.25rem 2rem 1.5rem;
+}
+
 @keyframes card-detail-in {
   from { opacity: 0; transform: scale(0.93) translateY(16px); }
   to   { opacity: 1; transform: scale(1)   translateY(0);     }
@@ -795,6 +805,22 @@
   margin-top: auto;
   padding-top: 1.25rem;
   border-top: 1px solid rgba(var(--card-accent-rgb), 0.14);
+}
+
+.card-detail-input-group {
+  display: flex;
+  flex: 0 0 5rem;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-detail-input-group .card-detail-label {
+  margin-bottom: 0;
+  font-size: x-small;
+}
+
+.card-detail-actions .card-detail-input {
+  width: 100%;
 }
 
 .card-detail-btn {
