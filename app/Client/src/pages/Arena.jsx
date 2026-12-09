@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { isAuthSocketError } from '../auth/authErrors.js'
 import CombatResult from '../components/CombatResult.jsx'
 import LeaveConfirmation from '../components/LeaveConfirmation.jsx'
 import ArenaCard from '../components/arena/ArenaCard.jsx'
@@ -23,7 +24,7 @@ const RESULT_REDIRECT_MS = 8000
 const MAX_BOARD = 7
 
 function Arena() {
-  const { user, token } = useAuth()
+  const { user, token, logout } = useAuth()
   const { matchId } = useParams()
   const navigate = useNavigate()
   const socketRef = useRef(null)
@@ -69,7 +70,12 @@ function Arena() {
       socket.emit('combat:join', { matchId, phase: 'arena' })
     })
     socket.on('disconnect', () => setConnectionStatus('Déconnecté'))
-    socket.on('connect_error', () => {
+    socket.on('connect_error', (err) => {
+      // Token refusé par le serveur -> retour au login (ProtectedRoute redirige)
+      if (isAuthSocketError(err)) {
+        logout()
+        return
+      }
       setConnectionStatus('Serveur indisponible')
       navigate('/combat', { replace: true })
     })
@@ -127,7 +133,7 @@ function Arena() {
       clearTimeout(toastTimerRef.current)
       socketRef.current = null
     }
-  }, [matchId, navigate, token, enqueue, isAnimating, showToast])
+  }, [matchId, navigate, token, logout, enqueue, isAnimating, showToast])
 
   const isMyTurn = Boolean(gs?.isMyTurn) && !combatResult && gs?.winnerId == null
 
