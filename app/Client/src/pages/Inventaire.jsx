@@ -10,7 +10,7 @@ import Card from '../components/Card'
 import 'bulma/css/bulma.min.css';
 
 function Inventaire() {
-    const { user } = useAuth()
+    const { user, token: authToken } = useAuth()
     const navigate = useNavigate()
     const [cartes, setCartes] = useState([])
     const [loading, setLoading] = useState(true)
@@ -23,8 +23,7 @@ function Inventaire() {
     const [packs, setPacks] = useState([])
     const [packsDeplies, setPacksDeplies] = useState(false)
     const [packEnOuverture, setPackEnOuverture] = useState(null)
-    // récupérer le token du local storage
-    const token = localStorage.getItem("token")
+    const token = authToken || localStorage.getItem("token")
 
     // fonction pour obtenir les packs de l'utilisateur
     async function fetchPacks() {
