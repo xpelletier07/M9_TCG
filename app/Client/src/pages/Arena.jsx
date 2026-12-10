@@ -17,7 +17,7 @@ import TurnBar from '../components/arena/TurnBar.jsx'
 import useArenaEvents from '../components/arena/useArenaEvents.js'
 import useArenaTargeting from '../components/arena/useArenaTargeting.js'
 import { CAPACITES_CIBLEES, CAPACITES_INFO, aCapacite, etapesCiblage } from '../capacites.js'
-import { API_BASE_URL } from '../config'
+import { SOCKET_URL } from '../config'
 import '../css/Arena.css'
 
 const RESULT_REDIRECT_MS = 8000
@@ -70,7 +70,7 @@ function Arena() {
       return undefined
     }
 
-    const socket = io(`${API_BASE_URL}/combat`, {
+    const socket = io(`${SOCKET_URL}/combat`, {
       autoConnect: false,
       auth: { token },
     })
