@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../config"
 import BoiteFiltres from "./BoiteFiltres";
 import { correspondCarte } from "../recherche.js";
+import { io } from "socket.io-client";
 
 // Champ date avec notre propre icône : tout le champ ouvre le calendrier, le × efface la date
 function ChampDate({ id, label, min, max, valeur, setValeur }) {
@@ -54,6 +55,14 @@ export default function HistoriqueBazaar() {
             }
         }
         chargerHistorique()
+
+        // temps réel : une vente ou un achat vient d'avoir lieu, on recharge l'historique
+        const socket = io(API_BASE_URL)
+        socket.on("bazaar:updated", chargerHistorique)
+        return () => {
+            socket.off("bazaar:updated", chargerHistorique)
+            socket.disconnect()
+        }
     }, [token])
 
     // les dates arrivent en "YYYY-MM-DD" : la comparaison de texte suffit

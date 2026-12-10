@@ -5,6 +5,7 @@ import { CardModal } from "../components/Modals";
 import FiltresCartes from "../components/FiltresCartes";
 import useFiltresCartes from "../hooks/useFiltresCartes";
 import "../css/Bazaar.css";
+import { io } from "socket.io-client";
 
 import { API_BASE_URL } from "../config"
 
@@ -37,6 +38,16 @@ function AchatBazaar() {
         }
         chargerCartes()
     }, [getCartes])
+
+    // temps réel : quand quelqu'un achète, met en vente ou retire une offre, on recharge les cartes et les offres
+    useEffect(() => {
+        const socket = io(serveur)
+        socket.on("bazaar:updated", getCartes)
+        return () => {
+            socket.off("bazaar:updated", getCartes)
+            socket.disconnect()
+        }
+    }, [serveur, getCartes])
 
     // clic sur une carte : affiche toutes les offres des vendeurs pour cette carte
     function ouvrirCarte(carte) {
