@@ -151,6 +151,32 @@ html.tcg-dark .bazaar-action--vendre {
   outline-offset: 3px;
 }
 
+/* En-tête des logs : titre à gauche, boîte de filtres à droite (elle s'ouvre par-dessus la liste) */
+.bazaar-log__entete {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.bazaar-log__entete .subtitle {
+  margin: 0;
+  padding-top: 1rem;
+  white-space: nowrap;
+}
+
+.bazaar-log__entete .filtres-cartes {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* ID de la carte à côté de son nom dans l'historique */
+.bazaar-historique__id {
+  opacity: 0.65;
+  font-family: var(--mono);
+  font-size: 0.8em;
+}
+
 /* Boîte des logs : la liste défile à l'intérieur quand elle devient longue */
 .bazaar-log__liste {
   max-height: 360px;

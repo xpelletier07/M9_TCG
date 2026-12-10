@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { aCapacite } from "../capacites.js";
+import { correspondCarte } from "../recherche.js";
 
 // État et logique des filtres de cartes (nom, rareté, mana, attaque, vie, valeur, capacité), partagés entre les pages.
 // `proprietes` se passe directement au composant FiltresCartes.
@@ -28,7 +29,7 @@ export default function useFiltresCartes(cartes) {
         && correspond(c.health, vie)
         && dansIntervalle(c.valeur)
         && (capacite === "" || aCapacite(c, capacite))
-        && c.nom_carte.toLowerCase().includes(nomCarte.toLowerCase())
+        && correspondCarte(c.nom_carte, c.id_carte, nomCarte)
     )
 
     return {
