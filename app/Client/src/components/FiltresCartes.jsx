@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { CAPACITES_INFO } from "../capacites.js";
 import "../css/FiltresCartes.css";
 
 // Boîte des filtres à droite sous le titre : repliée sur son bouton, elle grandit à partir de celui-ci
-export default function FiltresCartes({ sousTitre, nomCarte, setNomCarte, rarete, setRarete, mana, setMana, dmg, setDmg, vie, setVie }) {
+export default function FiltresCartes({
+    sousTitre, nomCarte, setNomCarte, rarete, setRarete, mana, setMana, dmg, setDmg, vie, setVie,
+    valeurMin, setValeurMin, valeurMax, setValeurMax, capacite, setCapacite
+}) {
     const [ouvert, setOuvert] = useState(false)
     const conteneur = useRef(null)
 
@@ -25,7 +29,7 @@ export default function FiltresCartes({ sousTitre, nomCarte, setNomCarte, rarete
     }, [ouvert])
 
     // nombre de filtres remplis, affiché sur le bouton pour les voir même quand la boîte est fermée
-    const nbActifs = [nomCarte, rarete, mana, dmg, vie].filter((valeur) => valeur !== "").length
+    const nbActifs = [nomCarte, rarete, mana, dmg, vie, valeurMin, valeurMax, capacite].filter((valeur) => valeur !== "").length
 
     return (
         <div className="filtres-cartes">
@@ -93,6 +97,29 @@ export default function FiltresCartes({ sousTitre, nomCarte, setNomCarte, rarete
                                 <div>
                                     <label className="label" htmlFor="filtre-vie">Vie</label>
                                     <input id="filtre-vie" className="input" type="number" min="1" max="1000" value={vie} onChange={(e) => setVie(e.target.value)} />
+                                </div>
+                            </div>
+                            <div className="filtres-cartes__stats filtres-cartes__stats--deux">
+                                <div>
+                                    <label className="label" htmlFor="filtre-valeur-min">Valeur min</label>
+                                    <input id="filtre-valeur-min" className="input" type="number" min="0" max="1000" value={valeurMin} onChange={(e) => setValeurMin(e.target.value)} />
+                                </div>
+                                <div>
+                                    <label className="label" htmlFor="filtre-valeur-max">Valeur max</label>
+                                    <input id="filtre-valeur-max" className="input" type="number" min="0" max="1000" value={valeurMax} onChange={(e) => setValeurMax(e.target.value)} />
+                                </div>
+                            </div>
+                            <div className="field">
+                                <label className="label" htmlFor="filtre-capacite">Capacité</label>
+                                <div className="control">
+                                    <div className="select is-fullwidth">
+                                        <select id="filtre-capacite" value={capacite} onChange={(e) => setCapacite(e.target.value)}>
+                                            <option value="">Toutes</option>
+                                            {Object.entries(CAPACITES_INFO).map(([id, info]) => (
+                                                <option key={id} value={id}>{info.icone} {info.nom}</option>
+                                            ))}
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>

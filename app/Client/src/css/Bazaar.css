@@ -108,12 +108,17 @@
   background: var(--filtre);
 }
 
-.bazaar-action--acheter {
-  --filtre: rgba(22, 163, 74, 0.68);
+/* Même effet que les boutons de Combat (.mm-btn-primary) : dégradé bleu → cyan et lueur bleue.
+   Le vert/rouge est réservé à l'historique */
+.bazaar-action--acheter,
+.bazaar-action--vendre {
+  --filtre: linear-gradient(135deg, rgba(37, 99, 235, 0.72), rgba(14, 165, 233, 0.62));
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
 }
 
-.bazaar-action--vendre {
-  --filtre: rgba(220, 38, 38, 0.68);
+html.tcg-dark .bazaar-action--acheter,
+html.tcg-dark .bazaar-action--vendre {
+  --filtre: linear-gradient(135deg, rgba(59, 130, 246, 0.72), rgba(56, 189, 248, 0.62));
 }
 
 .bazaar-action span {
@@ -127,7 +132,7 @@
 .bazaar-action:hover,
 .bazaar-action:focus-visible {
   transform: translateY(-3px);
-  box-shadow: 0 16px 32px rgba(2, 8, 20, 0.35);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4);
 }
 
 .bazaar-action:focus-visible {
