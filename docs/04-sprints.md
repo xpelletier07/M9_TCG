@@ -166,5 +166,5 @@ Le déploiement (#230) et les tests (#211) ne sont jamais abandonnés : ce qui m
 - **Points engagés :** 33
 - **Points livrés :** 28 des récits engagés + 5 points ajoutés en cours de sprint ([#61](https://github.com/xpelletier07/M9_TCG/issues/61) effets des cartes, 3 pts; [#228](https://github.com/xpelletier07/M9_TCG/issues/228) refus des jetons expirés, 2 pts) = 33
 - **Vélocité réelle :** 33 points en 4 semaines (≈ 25 points ramenés à 3 semaines, comme nos sprints précédents)
-- **Récits abandonnés :** #63 et #62, selon l'ordre d'abandon, parce que le combat et le Bazaar demandaient tout le temps disponible. #61 a quand même été livré, car le gameplay de combat (#52) a été terminé plus tôt que prévu.
+- **Récits abandonnés :** #63, #62 et #15, selon l'ordre d'abandon, parce que le combat et le Bazaar demandaient tout le temps disponible. #61 a quand même été livré, car le gameplay de combat (#52) a été terminé plus tôt que prévu.
 - **Écart :** le déploiement (#230) n'était pas fermé au moment d'écrire ce bilan; les bogues restants de l'épique [#159](https://github.com/xpelletier07/M9_TCG/issues/159) ont été priorisés avant tout ajout.
