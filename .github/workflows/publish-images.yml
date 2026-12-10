@@ -1,0 +1,39 @@
+name: Publier les images
+
+on:
+  push:
+    branches: [main, '#231-Hebergment-Deploiement']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: client
+            context: app/Client
+          - name: api
+            context: app/Serveur
+          - name: db
+            context: app/Serveur/db
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/m9-tcg-deploy-${{ matrix.name }}:latest
+          # Utilisé par le client seulement : chemin relatif, donc valable pour tous les domaines
+          build-args: VITE_API_URL=/api

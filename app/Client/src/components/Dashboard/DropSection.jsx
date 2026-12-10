@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { io } from 'socket.io-client'
-import { API_BASE_URL } from '../../config'
+import { API_BASE_URL, SOCKET_URL } from '../../config'
 import { useAuth } from '../../auth/AuthContext'
 
 const FALLBACK_DROP_IMAGE = 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80'
@@ -86,7 +86,7 @@ export default function DropSection(){
     loadDropState()
 
     try {
-      socket = io(API_BASE_URL)
+      socket = io(SOCKET_URL)
       socket.on('drop:updated', () => {
         loadDropState()
       })

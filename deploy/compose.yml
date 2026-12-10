@@ -1,0 +1,54 @@
+services:
+  client:
+    image: ghcr.io/xpelletier07/m9-tcg-deploy-client:latest
+    restart: unless-stopped
+
+  server:
+    image: ghcr.io/xpelletier07/m9-tcg-deploy-api:latest
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/m9tcg
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT_URL: https://${DOMAIN}
+      GITHUB_CALLBACK_URL: https://${DOMAIN}/api/auth/github/callback
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: ghcr.io/xpelletier07/m9-tcg-deploy-db:latest
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: m9tcg
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d m9tcg"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - client
+      - server
+
+volumes:
+  pgdata:
+  caddy_data:

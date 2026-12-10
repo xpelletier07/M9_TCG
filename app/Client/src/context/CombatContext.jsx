@@ -3,7 +3,7 @@ import { io } from 'socket.io-client'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { isAuthSocketError } from '../auth/authErrors.js'
-import { API_BASE_URL } from '../config'
+import { SOCKET_URL } from '../config'
 
 const CombatContext = createContext(null)
 
@@ -27,7 +27,7 @@ export function CombatProvider({ children }) {
   useEffect(() => {
     if (!token) return undefined
 
-    const socket = io(`${API_BASE_URL}/combat`, { autoConnect: false, auth: { token } })
+    const socket = io(`${SOCKET_URL}/combat`, { autoConnect: false, auth: { token } })
     socketRef.current = socket
 
     function resetRoom() {

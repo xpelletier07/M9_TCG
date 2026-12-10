@@ -1688,6 +1688,53 @@ describe("Routes /inventory", () => {
         })
     })
 
+    describe("Deck public par défaut", () => {
+        // La vérification du deck public renvoie id_utilisateur NULL ; aucune écriture ne doit suivre
+        function mockDeckPublic(appels) {
+            setQueryResult((sql) => {
+                appels.push(sql)
+                return { rows: [{ id_utilisateur: null }], rowCount: 1 }
+            })
+        }
+
+        for (const [method, path, body] of [
+            ["PATCH", "/inventory/decks/1", { nomDeck: "Nouveau nom" }],
+            ["DELETE", "/inventory/decks/1", undefined],
+            ["POST", "/inventory/decks/1/cards/5", undefined],
+            ["DELETE", "/inventory/decks/1/cards/5", undefined],
+        ]) {
+            test(`${method} ${path} retourne 403`, async () => {
+                const appels = []
+                mockDeckPublic(appels)
+
+                const { response, body: res } = await request(path, {
+                    method,
+                    headers: jsonHeaders(authenticatedHeaders()),
+                    body: body ? JSON.stringify(body) : undefined,
+                })
+
+                assert.equal(response.status, 403)
+                assert.match(res.error, /deck par défaut/)
+                assert.ok(appels.some((sql) => sql.includes("select d.id_utilisateur from deck d")))
+                assert.ok(appels.every((sql) => !/^\s*(insert|update|delete)|with target/i.test(sql)))
+            })
+        }
+
+        test("GET /inventory/decks inclut les decks publics", async () => {
+            let requete
+            setQueryResult((sql) => {
+                requete = sql
+                return { rows: [{ id_deck: 1, nom_deck: "Deck de départ", est_public: true }], rowCount: 1 }
+            })
+
+            const { response, body } = await request("/inventory/decks", { headers: authenticatedHeaders() })
+
+            assert.equal(response.status, 200)
+            assert.equal(body[0].est_public, true)
+            assert.match(requete, /id_utilisateur is null/)
+        })
+    })
+
     describe("DELETE /inventory/decks/:id", () => {
         test("retourne 404 si le deck est introuvable", async () => {
             setQueryResult({ rows: [], rowCount: 0, ok: true })

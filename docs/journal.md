@@ -102,7 +102,7 @@
     - *Marco :* Fix de la sidebar et de inscription.
     - *Lotfi :* Implémentation des drops et fix le dashboard.
     - *William :* Affichage des cartes dans inventaire, ajouts de fonctions et a fix certaines routes.
-- **Blocages :** Aucune
+- **Blocages :** Aucun
 - **Décisions :** Commencer à se distribuer les tâches pour le sprint 2
 
 # SPRINT 2
@@ -140,7 +140,7 @@
 - **Blocages :** Plusieurs examens donc le travail a été mis de côté un peu pour la plupart des membres de l'équipe
 - **Décisions :** Aucunes décisions importantes
 
-## Semaine 9-2 | Lundi 29 octobre 2026
+## Semaine 9-2 | Jeudi 29 octobre 2026
 - **Absence :** Aucune
 - **Avancées :** 
     - *Xavier :* Finaliser l'arenes de combat, link les settings utilisateur dans combats et c'est occuper des pulls requests.
@@ -150,3 +150,82 @@
     - *William :* Page profil et les settings.
 - **Blocages :** Aucun
 - **Décisions :** Finaliser avant la remises les choses qui nous à été donné pour le sprint 2.
+
+# SPRINT 3
+
+## Semaine 10-1 | Lundi 02 novembre 2026
+- **Absence :** Alek
+- **Avancées :** 
+    - *Xavier :* Combat - Mécanique de combat + effet particulier
+    - *Alek :* Bazaar - Vendre et historique d'achat et de vente
+    - *Marco :* Bazaar - Acheter et historique d'achat et de vente
+    - *Lotfi :* Combat - L'historique de combat
+    - *William :* Combat - Liste de matchmaking + CSS
+- **Blocages :** Aucun
+- **Décisions :** Travailler en petite équipe avec la team Marco et Alek pour le Bazaar et la team de Xavier, William et Lotfi pour le combat.
+
+## Semaine 10-2 | Jeudi 05 novembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Combat - Les composantes/ animation des cartes et implémentation de deck de test.
+    - *Alek :* Rien
+    - *Marco :* Bazaar - Implémentation de l'achat d'un certain nombre de carte, d'un prix par unité, et le retrait d'argent.
+    - *Lotfi :* Combat - Les routes de page deck.
+    - *William :* Combat - Petit update de l'interface de quantiter de carte d'un rond pour un rectangle.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début et faire les fixes apportés par le prof et Xavier.
+
+## Semaine 11-2 | Jeudi 19 novembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Combat - Gameplay du combat
+    - *Alek :* Bazaar - Set up du Socket.io
+    - *Marco :* Bazaar - Implémentation de l'achat des 5 moins cher et modification du modals (double work).
+    - *Lotfi :* Combat - Amélioration du deck, son ajout, fonctionnalité autour du deck et amélioration du dashboard.
+    - *William :* Combat - Implémentation des liste de matchmaking et son visuel, la création des parties privées et modification du modal (double work).
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!) et faire de pull request beaucoup plus petit (Autour de 500 lignes de code + 500 lignes de CSS).
+
+## Semaine 12-2 | Jeudi 26 novembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Combat - Terminée l'implémentation de capacité spéciale.
+    - *Alek :* Bazaar - Mise en vente des cartes.
+    - *Marco :* Bazaar - Finalisation du bazaar achat (changement de plan asvec restructuration et modification du frontend)
+    - *Lotfi :* 1/2 de l'historique de combat
+    - *William :* Combat - A ajouté les cartes manquantes et actualisé les modales.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!) + changement d'organisation du bazaar pour faire diverse page pour le bazaar (accueil, achat et vente).
+
+## Semaine 13-1 | Lundi 30 novembre 2026
+- **Absence :** tout le monde
+- **Avancées :** 
+    - *Xavier :* Combat - Systeme de skills.
+    - *Alek :* Bazaar - Rien
+    - *Marco :* Bazaar - La restructuration du bazaar.
+    - *Lotfi :* Combat - Rien
+    - *William :* Combat - Rien
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
+
+## Semaine 13-2 | Jeudi 3 décembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Combat - Budget pour les cartes.
+    - *Alek :* Bazaar - 1/2 du frontend de bazaar vente.
+    - *Marco :* Bazaar - 3/4 du frontend de bazaar accueil et achat.
+    - *Lotfi :* Combat - finalisation de l'historique de combat et ajout d'un label d'alerte.
+    - *William :* Fix le middleware d'authentification.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
+
+## Semaine 14-1 | Lundi 7 décembre 2026
+- **Absence :** Aucune
+- **Avancées :** 
+    - *Xavier :* Merge combat dans dev et fix quelques issues du prof.
+    - *Alek :* Bazaar - 93% de bazaar vente.
+    - *Marco :* Le filtre et achats bazaar (manque juste a faire le merge avec dev pour finaliser).
+    - *Lotfi :* Rien
+    - *William :* Vérification que la route de Lotfi aille le middleware.
+- **Blocages :** Aucun
+- **Décisions :** Finaliser les tâches attribués au début, faire d'autres tâches en regardant dans la liste des tâches ce qui n'a pas encore été fait (NE PAS OUBLIER DE CE LES ATTRIBUER!!!).
