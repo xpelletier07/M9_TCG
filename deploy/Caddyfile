@@ -1,0 +1,12 @@
+{$DOMAIN} {
+	# /api/auth/login devient /auth/login côté serveur
+	handle_path /api/* {
+		reverse_proxy server:3000
+	}
+	handle /socket.io/* {
+		reverse_proxy server:3000
+	}
+	handle {
+		reverse_proxy client:80
+	}
+}
