@@ -37,7 +37,7 @@ L’objectif est d’offrir une expérience de jeu de cartes et accessible aux �
 6. Respect des exigences techniques
 
 | # | Exigence | M9-TCG |
-|---|---|---|
+|---|----------|--------|
 | 1 | Cadriciel *full stack*, rendu serveur et client | Serveur Node.js. Base de données PostGreSQL. Rendu côté client React. |
 | 2 | Base de données transactionnelle | Serveur PostGreSQL |
 | 3 | Installation et démarrage avec Docker | Setup Docker compose |

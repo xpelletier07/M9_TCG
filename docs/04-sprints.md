@@ -133,15 +133,15 @@ Ces tickets ne sont pas comptés en points : ils découpent les récits engagés
 | [#231](https://github.com/xpelletier07/M9_TCG/issues/231) | Hébergement | - |
 | [#227](https://github.com/xpelletier07/M9_TCG/issues/227) | Taille des cartes selon la description et la capacité | Lotfi |
 | [#226](https://github.com/xpelletier07/M9_TCG/issues/226) | WebSocket : l'achat d'une carte n'est pas diffusé aux autres connexions | - |
-| [#225](https://github.com/xpelletier07/M9_TCG/issues/225) | Bouton / champ pour un prix personnalisé | - |
-| [#222](https://github.com/xpelletier07/M9_TCG/issues/222) | Modal de carte détaillée dans le Bazaar | Alek |
+| [#225](https://github.com/xpelletier07/M9_TCG/issues/225) | Bouton / champ pour un prix personnalisé | Alek |
+| [#222](https://github.com/xpelletier07/M9_TCG/issues/222) | Modal de carte détaillée dans le Bazaar | Alek et Marco |
 | [#215](https://github.com/xpelletier07/M9_TCG/issues/215) | Retirer les packs avant l'ouverture | William |
 | [#214](https://github.com/xpelletier07/M9_TCG/issues/214) | Filtres de cartes non conventionnels | Marco |
 | [#206](https://github.com/xpelletier07/M9_TCG/issues/206) | Format des labels de carte | William |
 | [#201](https://github.com/xpelletier07/M9_TCG/issues/201) | Retirer les cartes et decks de test | Xavier |
 | [#185](https://github.com/xpelletier07/M9_TCG/issues/185) | PowerPoint de la présentation orale | Marco |
-| [#184](https://github.com/xpelletier07/M9_TCG/issues/184) | Vérification des documents | - |
-| [#183](https://github.com/xpelletier07/M9_TCG/issues/183) | Mise à jour de 04-sprints | - |
+| [#184](https://github.com/xpelletier07/M9_TCG/issues/184) | Vérification des documents | Marco |
+| [#183](https://github.com/xpelletier07/M9_TCG/issues/183) | Mise à jour de 04-sprints | Xavier et Marco |
 | [#182](https://github.com/xpelletier07/M9_TCG/issues/182) | Mise à jour du README | Xavier |
 | [#180](https://github.com/xpelletier07/M9_TCG/issues/180) | Repository pour les routes | Marco |
 | [#174](https://github.com/xpelletier07/M9_TCG/issues/174) | Retirer le bouton test « Ajouter cartes » de l'inventaire | Marco |
@@ -157,7 +157,7 @@ Les tickets optionnels (opt) sont abandonnés en premier s'il manque de temps, a
 | 1 | [#63](https://github.com/xpelletier07/M9_TCG/issues/63) | Système de paiement : aucune vraie monnaie n'est demandée, inutile pour la version finale. |
 | 2 | [#62](https://github.com/xpelletier07/M9_TCG/issues/62) | Échange direct entre joueurs : coûteux à développer et le Bazaar couvre déjà le besoin. |
 | 3 | [#61](https://github.com/xpelletier07/M9_TCG/issues/61) | Effets particuliers des cartes uniques : intéressant, mais le combat fonctionne sans. |
-| 4 | [#150](https://github.com/xpelletier07/M9_TCG/issues/150) | Historique de combat : utile, mais secondaire par rapport au combat lui-même. |
+| 4 | [#15](https://github.com/xpelletier07/M9_TCG/issues/15) | A2F : Hors apprentissage |
 | 5 | [#47](https://github.com/xpelletier07/M9_TCG/issues/47) | Historique d'achat et de vente : le Bazaar reste utilisable sans. |
 
 Le déploiement (#230) et les tests (#211) ne sont jamais abandonnés : ce qui marche passe avant ce qui s'ajoute.

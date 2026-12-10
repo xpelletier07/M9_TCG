@@ -59,3 +59,9 @@ Les estimés de points par sprints ne sont pas atteints (estimé de 45 pts/sprin
 - Les absences ont beaucoup augmenté du côté de Marco avec deux absences sur quatre qui représente la moitié des rencontres du sprint 2. Les absences se sont manifestées du au stress des examens de mi-session. Certaines absences n'ont pas été mentionnées sur Discord, mais il continuait de travailler sur le projet à la maison et restait en connaissance de l'avancement du projet à travers d'autres cours ou Discord.
 - La taille du sprint a été réduite pour être redistribuée avec le sprint 3, car nous n'avions pas pris en compte la semaine de relâche (soutien à la réussite) et parce que le sprint 3 n'avait pas beaucoup de tâche ce qui nous a permis de le déplacer. 
 - Pas encore applicable, le Bazaar va finalement être implémenté dans le sprint 3.
+
+## Rétrospective sprint 3 (finale)
+- Le manque de communication n'a pas été un problème pour ce sprint encore.
+- Les absences de Marco on été réglé et ne se sont pas représenté.
+- La taille du sprint a été réduite pour être sûr de finir dans les temps et car ce n'était pas des fonctionnalité prioritaire et obligatoire dans notre projet, mais plus des ajouts en cas de possibilité pour faire plus.
+- Socket.io s'occupe de la gestion de vente en temps réel qui règle ce problème.
