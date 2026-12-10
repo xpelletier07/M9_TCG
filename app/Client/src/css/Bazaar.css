@@ -1,47 +1,62 @@
-/* Largeur de la sidebar : suit son état (dépliée 250px / repliée 74px) pour que la fenêtre suive la page */
-.tcg-layout {
-  --bazaar-sidebar-w: 250px;
+/* Section d'achat affichée dans le modal de carte (CardModal) */
+.bazaar-achat {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(var(--card-accent-rgb), 0.14);
 }
 
-.tcg-layout:has(.tcg-sidebar.collapsed) {
-  --bazaar-sidebar-w: 74px;
+.bazaar-achat__vide {
+  color: #8295ad;
+  font-size: 0.88rem;
 }
 
-/* La fenêtre d'offres occupe la zone de contenu (à droite de la sidebar) et se redimensionne comme la page */
-.modal.bazaar-modal {
-  left: var(--bazaar-sidebar-w);
-  transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+.bazaar-achat__rapide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
 }
 
-/* Contour de la fenêtre dans la couleur de rareté de la carte */
-.bazaar-modal .modal-card {
-  --card-accent: #b8c0cc;
-  --card-accent-rgb: 184, 192, 204;
-  border: 3px solid var(--card-accent);
-  border-radius: 14px;
-  box-shadow:
-    0 0 24px rgba(var(--card-accent-rgb), 0.45),
-    0 18px 40px rgba(2, 8, 20, 0.4);
+.bazaar-achat__table-wrap {
+  overflow-x: auto;
 }
 
-.bazaar-modal .modal-card-head,
-.bazaar-modal .modal-card-foot {
-  border-color: rgba(var(--card-accent-rgb), 0.5);
+.bazaar-achat__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
 }
 
-.bazaar-modal--rarity-2 .modal-card {
-  --card-accent: #70b9ff;
-  --card-accent-rgb: 112, 185, 255;
+.bazaar-achat__table th {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(var(--card-accent-rgb), 0.3);
+  color: #8295ad;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
 }
 
-.bazaar-modal--rarity-3 .modal-card {
-  --card-accent: #c59aff;
-  --card-accent-rgb: 197, 154, 255;
+.bazaar-achat__table td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(132, 179, 214, 0.1);
+  color: #eaf5ff;
+  vertical-align: middle;
 }
 
-.bazaar-modal--rarity-4 .modal-card {
-  --card-accent: #ffd176;
-  --card-accent-rgb: 255, 209, 118;
+.bazaar-achat__table tbody tr:hover td {
+  background: rgba(var(--card-accent-rgb), 0.06);
+}
+
+.bazaar-achat__btn {
+  padding: 0.3rem 0.75rem;
+}
+
+.card-detail-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Historique des transactions : ventes en vert, achats en rouge */
@@ -61,13 +76,6 @@
 
 .bazaar-historique-achat td:first-child {
   border-left: 4px solid #f14668;
-}
-
-/* Carte affichée en haut des offres */
-.bazaar-modal__carte {
-  width: 240px;
-  max-width: 100%;
-  margin: 0 auto 1.25rem;
 }
 
 /* Accueil du Bazaar : les deux gros boutons côte à côte (empilés sur petit écran) */

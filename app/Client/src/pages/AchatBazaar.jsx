@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card";
+import { CardModal } from "../components/Modals";
 import FiltresCartes from "../components/FiltresCartes";
 import useFiltresCartes from "../hooks/useFiltresCartes";
 import "../css/Bazaar.css";
@@ -161,89 +162,74 @@ function AchatBazaar() {
                     }
 
                     {/* Fenêtre : offres de tous les vendeurs pour la carte cliquée */}
-                    {carteSelectionnee &&
-                        <div className={`modal is-active bazaar-modal bazaar-modal--rarity-${carteSelectionnee.rarete}`}>
-                            <div className="modal-background" onClick={fermerAchat}></div>
-                            <div className="modal-card" style={{ width: "min(900px, 95%)" }}>
-                                <header className="modal-card-head">
-                                    <p className="modal-card-title">{carteSelectionnee.nom_carte} — offres des vendeurs</p>
-                                    <button type="button" className="delete" aria-label="close" onClick={fermerAchat}></button>
-                                </header>
-                                <section className="modal-card-body">
-                                    <div className="bazaar-modal__carte">
-                                        <Card carte={carteSelectionnee} onClick={() => {}} />
+                    {/* Même modal que la page Collection, avec la section d'achat en dessous des infos */}
+                    <CardModal carte={carteSelectionnee} isNew={false} isAdmin={false} token={token} onClose={fermerAchat}>
+                        <div className="bazaar-achat">
+                            <h3 className="card-detail-label">Offres des vendeurs</h3>
+                            {offresCarte.length === 0 &&
+                                <p className="bazaar-achat__vide">Personne ne vend cette carte pour le moment.</p>
+                            }
+                            {offresCarte.length > 0 &&
+                                <div className="bazaar-achat__rapide">
+                                    <div className="select is-small">
+                                        <select className="card-detail-select" value={nbMoinsChers} onChange={(e) => setQuantiteMoinsChers(Number(e.target.value))}>
+                                            {Array.from({ length: maxMoinsChers }, (_, i) => i + 1).map((n) => (
+                                                <option key={n} value={n}>{n}</option>
+                                            ))}
+                                        </select>
                                     </div>
-                                    {offresCarte.length === 0 &&
-                                        <p>Personne ne vend cette carte pour le moment.</p>
-                                    }
-                                    {offresCarte.length > 0 &&
-                                        <div className="field has-addons mb-4">
-                                            <div className="control">
-                                                <div className="select">
-                                                    <select value={nbMoinsChers} onChange={(e) => setQuantiteMoinsChers(Number(e.target.value))}>
-                                                        {Array.from({ length: maxMoinsChers }, (_, i) => i + 1).map((n) => (
-                                                            <option key={n} value={n}>{n}</option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div className="control">
-                                                <button type="button" className="button is-primary" disabled={achatEnCours} onClick={acheterMoinsChers}>
-                                                    {nbMoinsChers > 1 ? `Acheter les ${nbMoinsChers} moins chères` : "Acheter la moins chère"} ({coutMoinsChers} crédits)
-                                                </button>
-                                            </div>
-                                        </div>
-                                    }
-                                    {offresCarte.length > 0 &&
-                                        <table className="table is-fullwidth is-hoverable">
-                                            <thead>
-                                                <tr>
-                                                    <th>Vendeur</th>
-                                                    <th>Prix unitaire</th>
-                                                    <th>Disponible</th>
-                                                    <th>Quantité</th>
-                                                    <th>Total</th>
-                                                    <th></th>
+                                    <button type="button" className="card-detail-btn card-detail-btn--save" disabled={achatEnCours} onClick={acheterMoinsChers}>
+                                        {nbMoinsChers > 1 ? `Acheter les ${nbMoinsChers} moins chères` : "Acheter la moins chère"} ({coutMoinsChers} crédits)
+                                    </button>
+                                </div>
+                            }
+                            {offresCarte.length > 0 &&
+                                <div className="bazaar-achat__table-wrap">
+                                    <table className="bazaar-achat__table">
+                                        <thead>
+                                            <tr>
+                                                <th>Vendeur</th>
+                                                <th>Prix</th>
+                                                <th>Dispo</th>
+                                                <th>Qté</th>
+                                                <th>Total</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {offresCarte.map((offre) => (
+                                                <tr key={offre.id_offre}>
+                                                    <td>{offre.vendeur}</td>
+                                                    <td>{offre.prix_unitaire}</td>
+                                                    <td>{offre.quantite}</td>
+                                                    <td>
+                                                        <input
+                                                            className="input is-small card-detail-input"
+                                                            style={{ width: "60px" }}
+                                                            type="number"
+                                                            min={1}
+                                                            max={offre.quantite}
+                                                            value={quantiteChoisie(offre)}
+                                                            onChange={(e) => setQuantites({ ...quantites, [offre.id_offre]: Math.min(offre.quantite, Math.max(1, Number(e.target.value) || 1)) })}
+                                                        />
+                                                    </td>
+                                                    <td>{Math.round(offre.prix_unitaire * quantiteChoisie(offre) * 100) / 100}</td>
+                                                    <td>
+                                                        <button type="button" className="card-detail-btn card-detail-btn--edit bazaar-achat__btn" disabled={achatEnCours} onClick={() => acheter(offre)}>
+                                                            Acheter
+                                                        </button>
+                                                    </td>
                                                 </tr>
-                                            </thead>
-                                            <tbody>
-                                                {offresCarte.map((offre) => (
-                                                    <tr key={offre.id_offre}>
-                                                        <td>{offre.vendeur}</td>
-                                                        <td>{offre.prix_unitaire} crédits</td>
-                                                        <td>{offre.quantite}</td>
-                                                        <td>
-                                                            <input
-                                                                className="input is-small"
-                                                                style={{ width: "70px" }}
-                                                                type="number"
-                                                                min={1}
-                                                                max={offre.quantite}
-                                                                value={quantiteChoisie(offre)}
-                                                                onChange={(e) => setQuantites({ ...quantites, [offre.id_offre]: Math.min(offre.quantite, Math.max(1, Number(e.target.value) || 1)) })}
-                                                            />
-                                                        </td>
-                                                        <td>{Math.round(offre.prix_unitaire * quantiteChoisie(offre) * 100) / 100}</td>
-                                                        <td>
-                                                            <button type="button" className="button is-success is-small" disabled={achatEnCours} onClick={() => acheter(offre)}>
-                                                                Acheter
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    }
-                                    {messageAchat &&
-                                        <div className={`notification is-${messageAchat.type} mt-4`}>{messageAchat.texte}</div>
-                                    }
-                                </section>
-                                <footer className="modal-card-foot">
-                                    <button type="button" className="button" onClick={fermerAchat}>Fermer</button>
-                                </footer>
-                            </div>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            {messageAchat &&
+                                <div className={`notification is-${messageAchat.type} is-light mt-3`} style={{ padding: "0.65rem 1rem" }}>{messageAchat.texte}</div>
+                            }
                         </div>
-                    }
+                    </CardModal>
                 </div>
             </div>
         </main>
