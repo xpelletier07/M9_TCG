@@ -65,6 +65,7 @@ router.get("/decks/:id", async (req, res) => {
                         'mana', c.mana,
                         'health', c.health,
                         'damage', c.damage,
+                        'capacites', c.capacites,
                         'quantite', dc.quantite
                     ) order by c.nom_carte) filter (where c.id_carte is not null), '[]') as cartes
              from deck d

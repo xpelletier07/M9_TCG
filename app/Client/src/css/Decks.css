@@ -910,11 +910,18 @@ html.tcg-dark .decks-size-warning {
 /* ── GRILLE DES CARTES DU DECK ── */
 .decks-cards-grid {
   margin-bottom: 2rem;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }
 
 .decks-card-wrapper {
   position: relative;
+  height: 100%;
   transition: transform 200ms ease;
+}
+
+.decks-card-wrapper > .inventory-card {
+  height: 100%;
 }
 
 .decks-card-wrapper:hover {
@@ -1298,10 +1305,18 @@ html.tcg-dark .decks-size-warning {
 
 /* ── MODAL BODY (DÉFILANT) ── */
 .decks-modal-body {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
   padding: 1.75rem;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+.decks-picker-grid {
+  grid-auto-rows: 1fr;
+  align-content: start;
+  align-items: stretch;
 }
 
 .decks-modal-empty {
@@ -1335,9 +1350,16 @@ html.tcg-dark .decks-size-warning {
 /* ── CARTES DANS LE CARD PICKER ── */
 .decks-picker-card-wrapper {
   position: relative;
+  display: flex;
+  height: 100%;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease;
   border-radius: 13px;
+}
+
+.decks-picker-card-wrapper > .inventory-card {
+  flex: 1;
+  height: 100%;
 }
 
 .decks-picker-card-wrapper:hover:not(.decks-picker-card-wrapper--disabled) {
