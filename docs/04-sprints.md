@@ -99,19 +99,18 @@ Livrer une version finale en ligne, stable et sans bogue visible, où les joueur
 | Numéro Récit | Titre du Récit | Points | Responsable | Commentaires |
 |--------------|----------------|--------|-------------|--------------|
 | [#52](https://github.com/xpelletier07/M9_TCG/issues/52) | Créer le gameplay de combat | 8 | Xavier | Cœur temps réel du projet : tours, mana, vie, synchronisation des deux joueurs par Socket.IO. |
-| [#51](https://github.com/xpelletier07/M9_TCG/issues/51) | Système de matchmaking | 3 | William | Avec Xavier. Jumelage de deux joueurs dans une salle de combat. |
+| [#51](https://github.com/xpelletier07/M9_TCG/issues/51) | Système de matchmaking | 3 | William, Xavier | Jumelage de deux joueurs dans une salle de combat. |
 | [#46](https://github.com/xpelletier07/M9_TCG/issues/46) | Vendre sur le Bazaar | 5 | Alek | Reporté du sprint 2. Point de concurrence : deux achats simultanés de la même offre. |
-| [#47](https://github.com/xpelletier07/M9_TCG/issues/47) | Historique d'achat et de vente | 3 | Alek | Avec Marco. |
-| [#168](https://github.com/xpelletier07/M9_TCG/issues/168) | Drop de cartes en temps réel (finition) | 3 | Lotfi | Premier arrivé, premier servi entre plusieurs navigateurs. |
+| [#47](https://github.com/xpelletier07/M9_TCG/issues/47) | Historique d'achat et de vente | 3 | Alek, Marco | |
+| [#168](https://github.com/xpelletier07/M9_TCG/issues/168) | Drop de cartes en temps réel (finition) | 3 | - | Premier arrivé, premier servi entre plusieurs navigateurs. |
 | [#158](https://github.com/xpelletier07/M9_TCG/issues/158) | Implémentation finale des decks | 2 | Lotfi | Decks utilisables en combat. |
 | [#150](https://github.com/xpelletier07/M9_TCG/issues/150) | Historique de combat | 2 | Lotfi | Résultats des dernières parties. |
 | [#211](https://github.com/xpelletier07/M9_TCG/issues/211) | Tests (un test par récit, tests de refus, concurrence) | 2 | Xavier | Réservé à la qualité. |
-| [#230](https://github.com/xpelletier07/M9_TCG/issues/230) | Déploiement du site en ligne | 5 | Xavier | Réservé au déploiement et aux tests sur le site en ligne. Hébergement : [#231](https://github.com/xpelletier07/M9_TCG/issues/231). |
+| [#230](https://github.com/xpelletier07/M9_TCG/issues/230) | Déploiement du site en ligne | 5 | - | Réservé au déploiement et aux tests sur le site en ligne. Hébergement : [#231](https://github.com/xpelletier07/M9_TCG/issues/231). |
 
 Grand total des points engagés: 8 + 3 + 5 + 3 + 3 + 2 + 2 + 2 + 5 = 33
 
-Chaque membre est responsable d'au moins un récit. Marco est aussi responsable des bogues du Bazaar et de l'épique de correction avant la remise ([#159](https://github.com/xpelletier07/M9_TCG/issues/159)).
-
+Chaque membre est responsable d'au moins un récit.
 ## Tâches et bogues du sprint
 Ces tickets ne sont pas comptés en points : ils découpent les récits engagés, corrigent des bogues (épique [#159](https://github.com/xpelletier07/M9_TCG/issues/159) — Fix avant remise) ou préparent la remise.
 
@@ -133,22 +132,22 @@ Ces tickets ne sont pas comptés en points : ils découpent les récits engagés
 | [#31](https://github.com/xpelletier07/M9_TCG/issues/31) | Résultats de la dernière partie | Lotfi |
 | [#231](https://github.com/xpelletier07/M9_TCG/issues/231) | Hébergement | - |
 | [#227](https://github.com/xpelletier07/M9_TCG/issues/227) | Taille des cartes selon la description et la capacité | Lotfi |
-| [#226](https://github.com/xpelletier07/M9_TCG/issues/226) | WebSocket : l'achat d'une carte n'est pas diffusé aux autres connexions | Marco |
-| [#225](https://github.com/xpelletier07/M9_TCG/issues/225) | Bouton / champ pour un prix personnalisé | Alek |
+| [#226](https://github.com/xpelletier07/M9_TCG/issues/226) | WebSocket : l'achat d'une carte n'est pas diffusé aux autres connexions | - |
+| [#225](https://github.com/xpelletier07/M9_TCG/issues/225) | Bouton / champ pour un prix personnalisé | - |
 | [#222](https://github.com/xpelletier07/M9_TCG/issues/222) | Modal de carte détaillée dans le Bazaar | Alek |
 | [#215](https://github.com/xpelletier07/M9_TCG/issues/215) | Retirer les packs avant l'ouverture | William |
 | [#214](https://github.com/xpelletier07/M9_TCG/issues/214) | Filtres de cartes non conventionnels | Marco |
 | [#206](https://github.com/xpelletier07/M9_TCG/issues/206) | Format des labels de carte | William |
 | [#201](https://github.com/xpelletier07/M9_TCG/issues/201) | Retirer les cartes et decks de test | Xavier |
 | [#185](https://github.com/xpelletier07/M9_TCG/issues/185) | PowerPoint de la présentation orale | Marco |
-| [#184](https://github.com/xpelletier07/M9_TCG/issues/184) | Vérification des documents | Lotfi |
-| [#183](https://github.com/xpelletier07/M9_TCG/issues/183) | Mise à jour de 04-sprints | Lotfi |
+| [#184](https://github.com/xpelletier07/M9_TCG/issues/184) | Vérification des documents | - |
+| [#183](https://github.com/xpelletier07/M9_TCG/issues/183) | Mise à jour de 04-sprints | - |
 | [#182](https://github.com/xpelletier07/M9_TCG/issues/182) | Mise à jour du README | Xavier |
 | [#180](https://github.com/xpelletier07/M9_TCG/issues/180) | Repository pour les routes | Marco |
 | [#174](https://github.com/xpelletier07/M9_TCG/issues/174) | Retirer le bouton test « Ajouter cartes » de l'inventaire | Marco |
 | [#162](https://github.com/xpelletier07/M9_TCG/issues/162) | Nouveau style de carte dans Détails et Modification de carte | William |
 | [#224](https://github.com/xpelletier07/M9_TCG/issues/224) | (opt) Griser les cartes sans offre | Lotfi |
-| [#223](https://github.com/xpelletier07/M9_TCG/issues/223) | (opt) Retirer la quantité d'achat en lot | — |
+| [#223](https://github.com/xpelletier07/M9_TCG/issues/223) | (opt) Retirer la quantité d'achat en lot | - |
 
 Les tickets optionnels (opt) sont abandonnés en premier s'il manque de temps, avant même l'ordre d'abandon des récits.
 
