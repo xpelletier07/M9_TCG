@@ -151,6 +151,112 @@
   gap: 0.75rem;
 }
 
+/* espace entre une ligne de stats et le champ qui la suit */
+.filtres-cartes__stats:not(:last-child) {
+  margin-bottom: 0.75rem;
+}
+
+/* cases à cocher côte à côte (ex. Achetées / Vendues dans l'historique) */
+.filtres-cartes__cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.filtres-cartes__cases .checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #1e293b;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.filtres-cartes__cases input {
+  accent-color: #2563eb;
+}
+
+html.tcg-dark .filtres-cartes__cases .checkbox {
+  color: #cbd5e1;
+}
+
+/* dates l'une sous l'autre, en pleine largeur, pour que l'icône calendrier ait de la place */
+.filtres-cartes__stats--dates {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* champ date : notre icône calendrier à gauche, bouton × à droite */
+.filtres-cartes__date {
+  position: relative;
+}
+
+.filtres-cartes__date .input {
+  min-width: 0;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
+  cursor: pointer;
+}
+
+.filtres-cartes__date-icone {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2563eb;
+  pointer-events: none; /* le clic passe au champ, qui ouvre le calendrier */
+  z-index: 1;
+}
+
+/* on cache l'icône native du navigateur (pâle et mal placée) */
+.filtres-cartes__date input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.filtres-cartes__date-effacer {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filtres-cartes__date-effacer:hover {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+/* en sombre : calendrier du navigateur en version sombre */
+html.tcg-dark .filtres-cartes__date input[type="date"] {
+  color-scheme: dark;
+}
+
+html.tcg-dark .filtres-cartes__date-icone {
+  color: #60a5fa;
+}
+
+html.tcg-dark .filtres-cartes__date-effacer {
+  color: #94a3b8;
+}
+
+html.tcg-dark .filtres-cartes__date-effacer:hover {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+/* ligne à deux champs (valeur min / max) */
+.filtres-cartes__stats--deux {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* Thème sombre, comme la sidebar */
 html.tcg-dark .filtres-cartes__boite {
   background: linear-gradient(180deg, rgba(11, 18, 32, 0.98) 0%, rgba(7, 12, 22, 0.98) 100%);

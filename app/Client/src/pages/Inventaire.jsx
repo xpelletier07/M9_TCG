@@ -13,6 +13,8 @@ import 'bulma/css/bulma.min.css';
 
 function Inventaire() {
     const { user } = useAuth()
+    // vérifie si l'utilisateur est admin, utilisé seulement pour l'affichage (le serveur vérifie aussi)
+    const [isAdmin, setIsAdmin] = useState(false)
     const navigate = useNavigate()
     const [cartes, setCartes] = useState([])
     const [loading, setLoading] = useState(true)
@@ -153,6 +155,19 @@ function Inventaire() {
         }
     }
 
+    // useEffect pour checker si l'utilisateur est un admin (même logique que la page Collection)
+    useEffect(() => {
+        async function getMe() {
+            const reponse = await fetch(`${API_BASE_URL}/auth/whoAmI`, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            if (!reponse.ok) return
+            const me = await reponse.json()
+            setIsAdmin(me.statut === "admin")
+        }
+        getMe()
+    }, [token])
+
     // Fetch les cartes une fois que le composant est monté
     useEffect(() => {
         fetchCartes()
@@ -167,12 +182,15 @@ function Inventaire() {
                     <h1 className="inventory-title">Inventaire de cartes</h1>
                 </div>
                 <div className="inventory-actions is-flex" style={{ gap: '0.5rem' }}>
-                    <button className="button is-link admin-addcard-button" onClick={handleOpenModal}>
-                        <span className="icon">
-                            <i className="fas fa-plus"></i>
-                        </span>
-                        <span>Ajouter une carte</span>
-                    </button>
+                    {/* bouton d'ajout réservé aux admins (affichage seulement) */}
+                    {isAdmin &&
+                        <button className="button is-link admin-addcard-button" onClick={handleOpenModal}>
+                            <span className="icon">
+                                <i className="fas fa-plus"></i>
+                            </span>
+                            <span>Ajouter une carte</span>
+                        </button>
+                    }
                     <button
                         className="button is-info"
                         type="button"
