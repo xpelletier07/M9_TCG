@@ -82,7 +82,10 @@ export default function HistoriqueBazaar() {
     return (
         <section className="box bazaar-log">
             <div className="bazaar-log__entete">
-                <h2 className="subtitle">Historique des transactions</h2>
+                <div className="bazaar-log__titres">
+                    <span className="bazaar-log__kicker">VOS ÉCHANGES</span>
+                    <h2 className="bazaar-log__titre">Historique des transactions</h2>
+                </div>
                 <BoiteFiltres sousTitre="HISTORIQUE" nbActifs={nbActifs}>
                     <div className="field">
                         <span className="label">Transactions</span>

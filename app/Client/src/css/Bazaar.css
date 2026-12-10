@@ -159,10 +159,53 @@ html.tcg-dark .bazaar-action--vendre {
   margin-bottom: 0.75rem;
 }
 
-.bazaar-log__entete .subtitle {
-  margin: 0;
-  padding-top: 1rem;
+/* Boîte des logs : même look que les panneaux du dashboard (.dashboard-panel) */
+.box.bazaar-log {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #dce5f1;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 30px #102c4c08;
+  color: #16324f;
+}
+
+html.tcg-dark .box.bazaar-log {
+  border-color: #293d57;
+  background: rgba(17, 31, 50, 0.94);
+  color: #e5efff;
+}
+
+.bazaar-log__titres {
+  padding-top: 0.6rem;
   white-space: nowrap;
+}
+
+/* petit sur-titre, comme .dashboard-kicker */
+.bazaar-log__kicker {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: #4478ac;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+}
+
+.bazaar-log__titre {
+  margin: 0;
+  color: #16324f;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+html.tcg-dark .bazaar-log__kicker {
+  color: #92bfff;
+}
+
+html.tcg-dark .bazaar-log__titre {
+  color: #e5efff;
 }
 
 .bazaar-log__entete .filtres-cartes {
