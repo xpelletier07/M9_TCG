@@ -67,3 +67,22 @@ values
     'Club sandwich', 'Pizza all-dressed', 'Trio du midi', 'Gérant de nuit', 'Poutine de 3 h du matin'
   ) ORDER BY id_carte),
   10);
+
+-- Deck public par défaut (id_utilisateur NULL) : 50 cartes du drop commun, utilisable par tous les joueurs
+-- sans posséder les cartes. Il ne peut pas être modifié ni supprimé par l'API.
+WITH deck_defaut AS (
+  INSERT INTO deck (id_utilisateur, nom_deck, image)
+  VALUES (NULL, 'Deck de départ', '')
+  RETURNING id_deck
+)
+INSERT INTO deck_carte (id_deck, id_carte, quantite)
+SELECT deck_defaut.id_deck, c.id_carte, q.quantite
+FROM deck_defaut
+CROSS JOIN (VALUES
+  ('Étudiant en retard', 4), ('Pigeon du métro', 4), ('Café de la cafétéria', 4), ('Machine distributrice', 4),
+  ('Prof de philo', 4), ('Concierge de nuit', 4), ('Rat de laboratoire', 4),
+  ('Cônes orange', 3), ('Contrôleur du métro', 3), ('Écureuil du Mont-Royal', 3), ('Nid-de-poule', 3),
+  ('La Grosse Orange', 3), ('Hiver québécois', 3),
+  ('Prof sans examen final', 2), ('Nexus Prime', 2)
+) AS q(nom_carte, quantite)
+JOIN carte c ON c.nom_carte = q.nom_carte;

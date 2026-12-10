@@ -3,11 +3,12 @@ import { normaliserCapacites } from "./capacites.js"
 import { RULES } from "./engine.js"
 
 // Quantité d'une carte que le joueur peut mettre dans un deck.
+// Pour le deck public par défaut (id_utilisateur NULL), les cartes n'ont pas besoin d'être possédées.
 // Les cartes en vente au Bazaar ne comptent pas : quand la table d'annonces existera,
 // soustraire ici les exemplaires listés (sauf si la mise en vente retire déjà la carte de inventaire_carte).
-export const AVAILABLE_QTY_SQL = "coalesce(ic.quantite, 0)"
+export const AVAILABLE_QTY_SQL = "case when d.id_utilisateur is null then dc.quantite else coalesce(ic.quantite, 0) end"
 
-// Une ligne par carte de chaque deck du joueur (ou d'un seul deck si deckId est fourni)
+// Une ligne par carte de chaque deck du joueur et des decks publics (ou d'un seul deck si deckId est fourni)
 async function fetchDeckRows(userId, deckId = null) {
     const params = deckId === null ? [userId] : [userId, deckId]
     const { rows } = await pool.query(
@@ -19,8 +20,8 @@ async function fetchDeckRows(userId, deckId = null) {
          join deck_carte dc on dc.id_deck = d.id_deck
          join carte c on c.id_carte = dc.id_carte
          left join inventaire_carte ic on ic.id_carte = c.id_carte and ic.id_utilisateur = d.id_utilisateur
-         where d.id_utilisateur = $1 ${deckId === null ? "" : "and d.id_deck = $2"}
-         order by d.id_deck, c.id_carte`,
+         where (d.id_utilisateur = $1 or d.id_utilisateur is null) ${deckId === null ? "" : "and d.id_deck = $2"}
+         order by d.id_utilisateur nulls first, d.id_deck, c.id_carte`,
         params
     )
     return rows
