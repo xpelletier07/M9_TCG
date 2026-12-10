@@ -37,8 +37,10 @@ router.get('/:id', checkAuth, async (req, res) => {
         // prends aussi si == null puisque lorsqu'une offre est completée on mets l'id de l'acheteur
         // le filtre du prix a priorité mais si 2 offres au même prix, filtre ensuite la plus vielle en premier
         const result = await pool.query(`
-            SELECT * FROM ventes WHERE id_carte = $1 AND id_acheteur IS NULL
-            ORDER BY prix, date_mise_en_vente LIMIT 5`, [id])
+            SELECT v.prix, v.id_transaction, u.nom_utilisateur FROM ventes v
+            INNER JOIN utilisateurs u on u.id = v.id_vendeur
+            WHERE v.id_carte = $1 AND v.id_acheteur IS NULL
+            ORDER BY v.prix, v.date_mise_en_vente LIMIT 5`, [id])
         // si aucunes offres de ventes ouvertes pour la carte demandée
         if (result.rowCount === 0) {
             return res.status(200).json({})
