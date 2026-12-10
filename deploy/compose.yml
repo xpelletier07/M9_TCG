@@ -1,13 +1,10 @@
 services:
   client:
-    build:
-      context: ../app/Client
-      args:
-        VITE_API_URL: https://${DOMAIN}/api
+    image: ghcr.io/xpelletier07/m9-tcg-deploy-client:latest
     restart: unless-stopped
 
   server:
-    build: ../app/Serveur
+    image: ghcr.io/xpelletier07/m9-tcg-deploy-api:latest
     restart: unless-stopped
     environment:
       PORT: 3000
@@ -23,7 +20,7 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:16-alpine
+    image: ghcr.io/xpelletier07/m9-tcg-deploy-db:latest
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -31,8 +28,6 @@ services:
       POSTGRES_DB: m9tcg
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ../app/Serveur/db/db.sql:/docker-entrypoint-initdb.d/db.sql:ro
-      - ../app/Serveur/db/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d m9tcg"]
       interval: 5s
