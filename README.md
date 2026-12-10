@@ -84,3 +84,7 @@ Cette commande construit le client puis exécute les tests du serveur.
 - **Historique des combats** : le panneau affiche actuellement un état vide et le bouton `View All` n'ouvre pas encore de parcours. Il sera remplacé par le système de combat entre joueurs au sprint 3.
 - **Bazaar** : la page est présente, mais les achats, les ventes et les échanges ne sont pas encore implémentés. Le Bazaar sera développé aux sprints 2 et 3.
 - **Combat** : la page est présente comme point d'entrée, mais le parcours de combat n'est pas encore implémenté. Il sera livré au sprint 3.
+
+## Lien du site web ébergée sur Microsoft Azure
+
+m9tcg.mexicocentral.cloudapp.azure.com
