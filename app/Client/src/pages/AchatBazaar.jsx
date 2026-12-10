@@ -13,7 +13,6 @@ function AchatBazaar() {
     const [allCartes, setAllCartes] = useState(null)
     const [carteSelectionnee, setCarteSelectionnee] = useState(null)
     const [offres, setOffres] = useState([])
-    const [quantites, setQuantites] = useState({})
     const [quantiteMoinsChers, setQuantiteMoinsChers] = useState(1)
     const [messageAchat, setMessageAchat] = useState(null)
     const [achatEnCours, setAchatEnCours] = useState(false)
@@ -42,7 +41,6 @@ function AchatBazaar() {
     // clic sur une carte : affiche toutes les offres des vendeurs pour cette carte
     function ouvrirCarte(carte) {
         setCarteSelectionnee(carte)
-        setQuantites({})
         setMessageAchat(null)
     }
 
@@ -58,11 +56,7 @@ function AchatBazaar() {
             .sort((a, b) => a.prix_unitaire - b.prix_unitaire || new Date(a.cree_le) - new Date(b.cree_le))
         : []
 
-    function quantiteChoisie(offre) {
-        return Math.min(offre.quantite, Math.max(1, quantites[offre.id_offre] ?? 1))
-    }
-
-    // coût des N exemplaires les moins chers (les offres arrivent déjà triées par prix croissant)
+    // coût des N exemplaires les moins chers, N entre 1 et 5 (les offres sont déjà triées par prix croissant)
     const totalEnVente = offresCarte.reduce((somme, o) => somme + o.quantite, 0)
     const maxMoinsChers = Math.min(5, totalEnVente)
     const nbMoinsChers = Math.min(maxMoinsChers, Math.max(1, quantiteMoinsChers))
@@ -87,7 +81,7 @@ function AchatBazaar() {
             })
             const data = await reponse.json()
             if (reponse.ok) {
-                setMessageAchat({ type: "success", texte: `Achat réussi : ${data.quantite} × ${carteSelectionnee.nom_carte} (${data.nb_offres} offre(s)) pour ${data.total} crédits.` })
+                setMessageAchat({ type: "success", texte: `Achat réussi : ${data.quantite} × ${carteSelectionnee.nom_carte} pour ${data.total} crédits.` })
                 await getCartes()
             } else {
                 setMessageAchat({ type: "danger", texte: data.error || data.errors?.[0]?.msg || "Erreur lors de l'achat" })
@@ -99,20 +93,19 @@ function AchatBazaar() {
         }
     }
 
-    // achète la quantité choisie d'une offre précise, au prix fixé par le vendeur
+    // achète un exemplaire d'une offre précise, au prix fixé par le vendeur
     async function acheter(offre) {
-        const quantite = quantiteChoisie(offre)
         setAchatEnCours(true)
         setMessageAchat(null)
         try {
             const reponse = await fetch(`${serveur}/bazaar/acheter`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ id_offre: offre.id_offre, quantite })
+                body: JSON.stringify({ id_offre: offre.id_offre, quantite: 1 })
             })
             const data = await reponse.json()
             if (reponse.ok) {
-                setMessageAchat({ type: "success", texte: `Achat réussi : ${quantite} × ${offre.nom_carte} à ${offre.vendeur} pour ${data.total} crédits.` })
+                setMessageAchat({ type: "success", texte: `Achat réussi : ${offre.nom_carte} à ${offre.vendeur} pour ${data.total} crédits.` })
                 await getCartes()
             } else {
                 setMessageAchat({ type: "danger", texte: data.error || data.errors?.[0]?.msg || "Erreur lors de l'achat" })
@@ -190,9 +183,6 @@ function AchatBazaar() {
                                             <tr>
                                                 <th>Vendeur</th>
                                                 <th>Prix</th>
-                                                <th>Dispo</th>
-                                                <th>Qté</th>
-                                                <th>Total</th>
                                                 <th></th>
                                             </tr>
                                         </thead>
@@ -201,19 +191,6 @@ function AchatBazaar() {
                                                 <tr key={offre.id_offre}>
                                                     <td>{offre.vendeur}</td>
                                                     <td>{offre.prix_unitaire}</td>
-                                                    <td>{offre.quantite}</td>
-                                                    <td>
-                                                        <input
-                                                            className="input is-small card-detail-input"
-                                                            style={{ width: "60px" }}
-                                                            type="number"
-                                                            min={1}
-                                                            max={offre.quantite}
-                                                            value={quantiteChoisie(offre)}
-                                                            onChange={(e) => setQuantites({ ...quantites, [offre.id_offre]: Math.min(offre.quantite, Math.max(1, Number(e.target.value) || 1)) })}
-                                                        />
-                                                    </td>
-                                                    <td>{Math.round(offre.prix_unitaire * quantiteChoisie(offre) * 100) / 100}</td>
                                                     <td>
                                                         <button type="button" className="card-detail-btn card-detail-btn--edit bazaar-achat__btn" disabled={achatEnCours} onClick={() => acheter(offre)}>
                                                             Acheter
