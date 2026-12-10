@@ -39,3 +39,11 @@ export function checkAdmin(req, res, next) {
         return res.status(401).json({ message: "Token invalide ou expiré" })
     }
 }
+
+// Vérifie que l'utilisateur connecté accède à sa propre ressource (ou est admin)
+export function checkOwnerOrAdmin(req, res, next) {
+    if (Number(req.params.id_user) !== Number(req.user.id) && req.user.statut !== "admin") {
+        return res.status(403).json({ error: "Accès refusé" })
+    }
+    next()
+}

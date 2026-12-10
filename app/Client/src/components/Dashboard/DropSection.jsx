@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { io } from 'socket.io-client'
 import { API_BASE_URL } from '../../config'
 import { useAuth } from '../../auth/AuthContext'
 
@@ -17,12 +19,18 @@ function formatTime(totalSeconds) {
 
 export default function DropSection(){
   const { token } = useAuth()
+  const navigate = useNavigate()
   const [remainingSeconds, setRemainingSeconds] = useState(null)
   const [dropImage, setDropImage] = useState(FALLBACK_DROP_IMAGE)
+  const [isClaimReady, setIsClaimReady] = useState(false)
+  const [isCooldownActive, setIsCooldownActive] = useState(false)
+  const [statusError, setStatusError] = useState(false)
 
   useEffect(() => {
     let intervalId
+    let pollId
     let cancelled = false
+    let socket = null
 
     async function loadDropState() {
       try {
@@ -37,45 +45,64 @@ export default function DropSection(){
           return
         }
 
-        setRemainingSeconds(data.remainingSeconds)
-        setDropImage(data.pack?.image_pack || FALLBACK_DROP_IMAGE)
-        const resetAt = new Date(data.resetAt).getTime()
+        const remaining = Math.max(0, data.remainingSeconds ?? 0)
+        const canUserClaim = data.canClaim !== undefined ? Boolean(data.canClaim) : (data.isClaimReady !== undefined ? Boolean(data.isClaimReady) : remaining <= 0)
+        const claimReady = canUserClaim && remaining <= 0
+        const cooldownActive = Boolean(data.isCooldownActive ?? (remaining > 0))
+        const deadline = cooldownActive ? data.resetAt : data.claimClosesAt
+        const displayedRemaining = cooldownActive ? remaining : Math.max(0, data.claimRemainingSeconds ?? 0)
+
+        setRemainingSeconds(displayedRemaining)
+        setIsCooldownActive(cooldownActive)
+        setStatusError(false)
+        setDropImage(FALLBACK_DROP_IMAGE)
+        setIsClaimReady(claimReady)
 
         window.clearInterval(intervalId)
-        intervalId = window.setInterval(() => {
-          const nextRemaining = Math.max(0, Math.ceil((resetAt - Date.now()) / 1000))
 
-          if (nextRemaining <= 0) {
-            window.clearInterval(intervalId)
-            loadDropState()
-            return
-          }
-
-          setRemainingSeconds(nextRemaining)
-        }, 1000)
-      } catch (error) {
-        if (!cancelled) {
-          // Fallback calculé en local sur un cycle de 5 minutes
-          const cycleSeconds = 5 * 60
-          const nowSeconds = Math.floor(Date.now() / 1000)
-          const fallbackRemaining = cycleSeconds - (nowSeconds % cycleSeconds)
-          setRemainingSeconds(fallbackRemaining)
-          setDropImage(FALLBACK_DROP_IMAGE)
-
-          window.clearInterval(intervalId)
+        if (displayedRemaining > 0 && deadline) {
+          const resetAt = new Date(deadline).getTime()
           intervalId = window.setInterval(() => {
-            const currentSeconds = Math.floor(Date.now() / 1000)
-            setRemainingSeconds(cycleSeconds - (currentSeconds % cycleSeconds))
+            const nextRemaining = Math.max(0, Math.ceil((resetAt - Date.now()) / 1000))
+            setRemainingSeconds(nextRemaining)
+
+            if (nextRemaining <= 0) {
+              setIsClaimReady(false)
+              window.clearInterval(intervalId)
+              loadDropState()
+            }
           }, 1000)
+        }
+      } catch {
+        if (!cancelled) {
+          window.clearInterval(intervalId)
+          setRemainingSeconds(null)
+          setIsClaimReady(false)
+          setStatusError(true)
         }
       }
     }
 
     loadDropState()
 
+    try {
+      socket = io(API_BASE_URL)
+      socket.on('drop:updated', () => {
+        loadDropState()
+      })
+    } catch {
+      // fallback to poll
+    }
+
+    pollId = window.setInterval(loadDropState, 1500)
+
     return () => {
       cancelled = true
       window.clearInterval(intervalId)
+      window.clearInterval(pollId)
+      if (socket) {
+        socket.disconnect()
+      }
     }
   }, [token])
 
@@ -83,22 +110,35 @@ export default function DropSection(){
     <section className="dashboard-panel dashboard-drop">
       <div className="dashboard-panel-header">
         <div>
+          <span className="dashboard-kicker">Global Server Supply Drop Event</span>
           <h2 className="dashboard-title">Drop Commun</h2>
-          <p className="dashboard-eyebrow">Global Server Supply Drop Event</p>
           <p className="dashboard-meta">Drop de cartes toutes les 5 minutes</p>
         </div>
         <div className="dashboard-timer">
           <i className="fa-solid fa-hourglass-half" aria-hidden="true"></i>
-          <span>{remainingSeconds === null ? '--:--:--' : formatTime(remainingSeconds)}</span>
+          <span>{statusError ? 'Temps indisponible' : <>{isCooldownActive ? 'Prochain claim' : 'Fermeture du claim'}<br />{remainingSeconds === null ? '--:--:--' : formatTime(remainingSeconds)}</>}</span>
         </div>
       </div>
       <div className="dashboard-hero">
-        <img alt="Supply Drop Crate" src={dropImage} />
+        <img alt="Univers de jeu du tirage commun" src={dropImage} />
         <div className="dashboard-hero-copy">
-          <div className="dashboard-hero-title">M9 cache</div>
-          <div className="dashboard-hero-subtitle">tier not found</div>
+          <span className="dashboard-hero-label">CHOISISSEZ VOTRE PROCHAINE CARTE</span>
+          <div className="dashboard-hero-title">Trois possibilités.<br />Un seul choix.</div>
+          <div className="dashboard-hero-subtitle">À chaque tirage, une nouvelle chance d’enrichir votre collection.</div>
         </div>
       </div>
+
+        <div className="dashboard-drop-footer">
+          <p className="dashboard-meta">{!token ? 'Connectez-vous pour participer au tirage.' : isClaimReady ? 'Le tirage est disponible. Faites votre choix !' : 'Votre prochain tirage se prépare.'}</p>
+          <button
+            type="button"
+            className="dashboard-primary-button"
+            disabled={!token || !isClaimReady}
+            onClick={() => navigate('/claim-carte')}
+          >
+            Claim carte
+          </button>
+        </div>
     </section>
   )
 }
