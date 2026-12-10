@@ -40,6 +40,7 @@ Nous considérons qu'un récit est terminé lorsque:
 | Xavier | Conception des issues et setup du projet GitHub. Setup du Docker. Setup du CI/CD | [#3](https://github.com/xpelletier07/M9_TCG/issues/3), [#5](https://github.com/xpelletier07/M9_TCG/issues/5), [#10](https://github.com/xpelletier07/M9_TCG/issues/10) |
 | William | Création du diagramme entité-relation. Rédaction du document 03-conception. | [#11](https://github.com/xpelletier07/M9_TCG/issues/11) |
 
+
 ## Contribution individuelle sprint 1
 | Membre | Contributions à la soumission | Issues |
 |--------|-------------------------------|--------|
