@@ -130,9 +130,9 @@ Ces tickets ne sont pas comptés en points : ils découpent les récits engagés
 | [#69](https://github.com/xpelletier07/M9_TCG/issues/69) | Tests automatisés (build) | Xavier |
 | [#33](https://github.com/xpelletier07/M9_TCG/issues/33) | Argent des dernières ventes | Alek |
 | [#31](https://github.com/xpelletier07/M9_TCG/issues/31) | Résultats de la dernière partie | Lotfi |
-| [#231](https://github.com/xpelletier07/M9_TCG/issues/231) | Hébergement | - |
+| [#231](https://github.com/xpelletier07/M9_TCG/issues/231) | Hébergement | William |
 | [#227](https://github.com/xpelletier07/M9_TCG/issues/227) | Taille des cartes selon la description et la capacité | Lotfi |
-| [#226](https://github.com/xpelletier07/M9_TCG/issues/226) | WebSocket : l'achat d'une carte n'est pas diffusé aux autres connexions | - |
+| [#226](https://github.com/xpelletier07/M9_TCG/issues/226) | WebSocket : l'achat d'une carte n'est pas diffusé aux autres connexions | Marco |
 | [#225](https://github.com/xpelletier07/M9_TCG/issues/225) | Bouton / champ pour un prix personnalisé | Alek |
 | [#222](https://github.com/xpelletier07/M9_TCG/issues/222) | Modal de carte détaillée dans le Bazaar | Alek et Marco |
 | [#215](https://github.com/xpelletier07/M9_TCG/issues/215) | Retirer les packs avant l'ouverture | William |
@@ -147,7 +147,7 @@ Ces tickets ne sont pas comptés en points : ils découpent les récits engagés
 | [#174](https://github.com/xpelletier07/M9_TCG/issues/174) | Retirer le bouton test « Ajouter cartes » de l'inventaire | Marco |
 | [#162](https://github.com/xpelletier07/M9_TCG/issues/162) | Nouveau style de carte dans Détails et Modification de carte | William |
 | [#224](https://github.com/xpelletier07/M9_TCG/issues/224) | (opt) Griser les cartes sans offre | Lotfi |
-| [#223](https://github.com/xpelletier07/M9_TCG/issues/223) | (opt) Retirer la quantité d'achat en lot | - |
+| [#223](https://github.com/xpelletier07/M9_TCG/issues/223) | (opt) Retirer la quantité d'achat en lot | Marco |
 
 Les tickets optionnels (opt) sont abandonnés en premier s'il manque de temps, avant même l'ordre d'abandon des récits.
 
