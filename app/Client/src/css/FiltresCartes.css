@@ -1,0 +1,296 @@
+/* Boîte des filtres de cartes : même esthétique que la sidebar (voir Sidebar.css) */
+.filtres-cartes {
+  position: relative;
+  height: 62px; /* réserve la place de la boîte repliée : ouverte, elle se superpose aux cartes */
+  margin-bottom: 1.25rem;
+}
+
+/* Repliée, la boîte ne contient que le bouton; ouverte, elle grandit vers la gauche et le bas */
+.filtres-cartes__boite {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 30;
+  width: 62px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 246, 255, 0.96) 100%);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(13, 42, 110, 0.14);
+  box-shadow: 0 4px 24px rgba(13, 42, 110, 0.1);
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.filtres-cartes__boite.is-ouverte {
+  width: min(340px, 100%);
+}
+
+.filtres-cartes__entete {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 59px;
+  padding: 0 13px; /* le bouton reste centré quand la boîte est repliée (62px) */
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.filtres-cartes__marque {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+.is-ouverte .filtres-cartes__marque {
+  visibility: visible;
+  opacity: 1;
+}
+
+.filtres-cartes__boite:not(.is-ouverte) .filtres-cartes__marque {
+  flex: 0;
+  width: 0;
+}
+
+/* Même bouton que celui qui replie la sidebar */
+.filtres-cartes__bouton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(13, 42, 110, 0.05);
+  border: 1px solid rgba(13, 42, 110, 0.12);
+  color: #0d2a6e;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filtres-cartes__bouton:hover {
+  background: #0d2a6e;
+  border-color: #0d2a6e;
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* Pastille : nombre de filtres actifs quand la boîte est repliée */
+.filtres-cartes__compte {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 17px;
+}
+
+/* La hauteur s'anime de 0 à la taille du contenu */
+.filtres-cartes__corps {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.28s;
+}
+
+.is-ouverte .filtres-cartes__corps {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.filtres-cartes__defilement {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.filtres-cartes__champs {
+  width: min(337px, calc(100vw - 130px)); /* largeur fixe : le contenu ne se déforme pas pendant l'animation */
+  padding: 0.85rem;
+  border-top: 1px solid rgba(13, 42, 110, 0.1);
+}
+
+.filtres-cartes__champs .label {
+  margin-bottom: 0.3rem;
+  color: #94a3b8;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.filtres-cartes__champs .input,
+.filtres-cartes__champs select {
+  border-radius: 10px;
+  background-color: rgba(13, 42, 110, 0.05);
+  border: 1px solid rgba(13, 42, 110, 0.12);
+  color: #1e293b;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.filtres-cartes__champs .input:focus,
+.filtres-cartes__champs select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.filtres-cartes__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* espace entre une ligne de stats et le champ qui la suit */
+.filtres-cartes__stats:not(:last-child) {
+  margin-bottom: 0.75rem;
+}
+
+/* cases à cocher côte à côte (ex. Achetées / Vendues dans l'historique) */
+.filtres-cartes__cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.filtres-cartes__cases .checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #1e293b;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.filtres-cartes__cases input {
+  accent-color: #2563eb;
+}
+
+html.tcg-dark .filtres-cartes__cases .checkbox {
+  color: #cbd5e1;
+}
+
+/* dates l'une sous l'autre, en pleine largeur, pour que l'icône calendrier ait de la place */
+.filtres-cartes__stats--dates {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* champ date : notre icône calendrier à gauche, bouton × à droite */
+.filtres-cartes__date {
+  position: relative;
+}
+
+.filtres-cartes__date .input {
+  min-width: 0;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
+  cursor: pointer;
+}
+
+.filtres-cartes__date-icone {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2563eb;
+  pointer-events: none; /* le clic passe au champ, qui ouvre le calendrier */
+  z-index: 1;
+}
+
+/* on cache l'icône native du navigateur (pâle et mal placée) */
+.filtres-cartes__date input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.filtres-cartes__date-effacer {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filtres-cartes__date-effacer:hover {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+
+/* en sombre : calendrier du navigateur en version sombre */
+html.tcg-dark .filtres-cartes__date input[type="date"] {
+  color-scheme: dark;
+}
+
+html.tcg-dark .filtres-cartes__date-icone {
+  color: #60a5fa;
+}
+
+html.tcg-dark .filtres-cartes__date-effacer {
+  color: #94a3b8;
+}
+
+html.tcg-dark .filtres-cartes__date-effacer:hover {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+/* ligne à deux champs (valeur min / max) */
+.filtres-cartes__stats--deux {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Thème sombre, comme la sidebar */
+html.tcg-dark .filtres-cartes__boite {
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.98) 0%, rgba(7, 12, 22, 0.98) 100%);
+  border-color: rgba(59, 130, 246, 0.22);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.55), 0 0 20px rgba(37, 99, 235, 0.08);
+}
+
+html.tcg-dark .filtres-cartes__entete {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+html.tcg-dark .filtres-cartes__bouton {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+html.tcg-dark .filtres-cartes__bouton:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+html.tcg-dark .filtres-cartes__champs {
+  border-top-color: rgba(59, 130, 246, 0.15);
+}
+
+html.tcg-dark .filtres-cartes__champs .label {
+  color: #64748b;
+}
+
+html.tcg-dark .filtres-cartes__champs .input,
+html.tcg-dark .filtres-cartes__champs select {
+  background-color: rgba(17, 27, 43, 0.9);
+  border-color: rgba(59, 130, 246, 0.25);
+  color: #cbd5e1;
+}

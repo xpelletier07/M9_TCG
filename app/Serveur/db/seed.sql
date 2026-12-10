@@ -68,6 +68,27 @@ values
   ) ORDER BY id_carte),
   10);
 
+ON CONFLICT DO NOTHING;
+
+-- insérer des cartes dans l'inventaire du joueur par défaut
+INSERT INTO inventaire_carte VALUES
+(1, 1, 1),
+(1, 2, 2),
+(1, 3, 3)
+ON CONFLICT DO NOTHING;
+
+
+-- ventes démo
+INSERT INTO ventes
+  (id_vendeur, id_carte, prix)
+VALUES
+  (1, 1, 69),
+  (1, 1, 70),
+  (1, 1, 71),
+  (1, 1, 72),
+  (1, 1, 73),
+  (1, 1, 74)
+ON CONFLICT DO NOTHING;
 -- Deck public par défaut (id_utilisateur NULL) : 50 cartes du drop commun, utilisable par tous les joueurs
 -- sans posséder les cartes. Il ne peut pas être modifié ni supprimé par l'API.
 WITH deck_defaut AS (

@@ -503,45 +503,55 @@ describe("Routes /auth", () => {
             })
         })
     })
+})
 
-    describe("PUT /auth/makeMeAdmin", () => {
-        test("exige une authentification", async () => {
-            const { response, body } = await request("/auth/makeMeAdmin", { method: "PUT" })
 
-            assert.equal(response.status, 401)
-            assert.equal(body.error, "Authentification requise")
-        })
+// =============================================================
+// /collection
+// =============================================================
 
-        test("passe l'utilisateur connecté au statut admin", async () => {
-            let queryParams
-            setQueryResult((sql, params) => {
-                queryParams = params
-                return { rows: [], rowCount: 1 }
-            })
+test("GET /collection/all exige une authentification", async () => {
+    const { response, body } = await request("/collection/all")
 
-            const { response, body } = await request("/auth/makeMeAdmin", {
-                method: "PUT",
-                headers: authenticatedHeaders(),
-            })
+    assert.equal(response.status, 401)
+    assert.equal(body.error, "Authentification requise")
+})
 
-            assert.equal(response.status, 204)
-            assert.equal(body, null)
-            assert.deepEqual(queryParams, ["admin", 7])
-        })
+test("GET /collection/all retourne 500 sur erreur de base de données", async () => {
+    await withSilentErrors(async () => {
+        setQueryError()
 
-        test("retourne 500 sur erreur de base de données", async () => {
-            await withSilentErrors(async () => {
-                setQueryError()
+        const { response, body } = await request("/collection/all", { headers: authenticatedHeaders() })
 
-                const { response, body } = await request("/auth/makeMeAdmin", {
-                    method: "PUT",
-                    headers: authenticatedHeaders(),
-                })
+        assert.equal(response.status, 500)
+        assert.equal(body.error, "Erreur serveur")
+    })
+})
 
-                assert.equal(response.status, 500)
-                assert.equal(body.error, "Erreur serveur")
-            })
-        })
+test("GET /collection/:id exige une authentification", async () => {
+    const { response, body } = await request("/collection/3")
+
+    assert.equal(response.status, 401)
+    assert.equal(body.error, "Authentification requise")
+})
+
+test("GET /collection/:id retourne 404 si la carte n'existe pas", async () => {
+    setQueryResult({ rows: [], rowCount: 0 })
+
+    const { response, body } = await request("/collection/999", { headers: authenticatedHeaders() })
+
+    assert.equal(response.status, 404)
+    assert.equal(body.erreur, "Id non trouvé dans la bd.")
+})
+
+test("GET /collection/:id retourne 500 sur erreur de base de données", async () => {
+    await withSilentErrors(async () => {
+        setQueryError()
+
+        const { response, body } = await request("/collection/3", { headers: authenticatedHeaders() })
+
+        assert.equal(response.status, 500)
+        assert.equal(body.error, "Erreur serveur")
     })
 })
 

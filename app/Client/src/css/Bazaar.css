@@ -1,0 +1,235 @@
+/* Section d'achat affichée dans le modal de carte (CardModal) */
+.bazaar-achat {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(var(--card-accent-rgb), 0.14);
+}
+
+.bazaar-achat__vide {
+  color: #8295ad;
+  font-size: 0.88rem;
+}
+
+.bazaar-achat__rapide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.bazaar-achat__table-wrap {
+  overflow-x: auto;
+}
+
+.bazaar-achat__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.bazaar-achat__table th {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(var(--card-accent-rgb), 0.3);
+  color: #8295ad;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.bazaar-achat__table td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(132, 179, 214, 0.1);
+  color: #eaf5ff;
+  vertical-align: middle;
+}
+
+.bazaar-achat__table tbody tr:hover td {
+  background: rgba(var(--card-accent-rgb), 0.06);
+}
+
+/* Thème clair du site : le modal passe en clair (voir InventoryCards.css) */
+html:not(.tcg-dark) .bazaar-achat__vide,
+html:not(.tcg-dark) .bazaar-achat__table th {
+  color: #64748b;
+}
+
+html:not(.tcg-dark) .bazaar-achat__table td {
+  border-bottom-color: rgba(13, 42, 110, 0.1);
+  color: #1e293b;
+}
+
+.bazaar-achat__btn {
+  padding: 0.3rem 0.75rem;
+}
+
+.card-detail-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Historique des transactions : ventes en vert, achats en rouge */
+.bazaar-historique-vente td {
+  background-color: rgba(72, 199, 142, 0.18);
+  color: #1f7a54;
+}
+
+.bazaar-historique-achat td {
+  background-color: rgba(241, 70, 104, 0.15);
+  color: #b3203f;
+}
+
+.bazaar-historique-vente td:first-child {
+  border-left: 4px solid #48c78e;
+}
+
+.bazaar-historique-achat td:first-child {
+  border-left: 4px solid #f14668;
+}
+
+/* Accueil du Bazaar : les deux gros boutons côte à côte (empilés sur petit écran) */
+.bazaar-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.bazaar-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 24px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Filtre de couleur par-dessus l'image */
+.bazaar-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--filtre);
+}
+
+/* Même effet que les boutons de Combat (.mm-btn-primary) : dégradé bleu → cyan et lueur bleue.
+   Le vert/rouge est réservé à l'historique */
+.bazaar-action--acheter,
+.bazaar-action--vendre {
+  --filtre: linear-gradient(135deg, rgba(37, 99, 235, 0.72), rgba(14, 165, 233, 0.62));
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+}
+
+html.tcg-dark .bazaar-action--acheter,
+html.tcg-dark .bazaar-action--vendre {
+  --filtre: linear-gradient(135deg, rgba(59, 130, 246, 0.72), rgba(56, 189, 248, 0.62));
+}
+
+.bazaar-action span {
+  position: relative;
+  color: #fff;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 800;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+
+.bazaar-action:hover,
+.bazaar-action:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4);
+}
+
+.bazaar-action:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* En-tête des logs : titre à gauche, boîte de filtres à droite (elle s'ouvre par-dessus la liste) */
+.bazaar-log__entete {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Boîte des logs : même look que les panneaux du dashboard (.dashboard-panel) */
+.box.bazaar-log {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #dce5f1;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 30px #102c4c08;
+  color: #16324f;
+}
+
+html.tcg-dark .box.bazaar-log {
+  border-color: #293d57;
+  background: rgba(17, 31, 50, 0.94);
+  color: #e5efff;
+}
+
+.bazaar-log__titres {
+  padding-top: 0.6rem;
+  white-space: nowrap;
+}
+
+/* petit sur-titre, comme .dashboard-kicker */
+.bazaar-log__kicker {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: #4478ac;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+}
+
+.bazaar-log__titre {
+  margin: 0;
+  color: #16324f;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+html.tcg-dark .bazaar-log__kicker {
+  color: #92bfff;
+}
+
+html.tcg-dark .bazaar-log__titre {
+  color: #e5efff;
+}
+
+.bazaar-log__entete .filtres-cartes {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* ID de la carte à côté de son nom dans l'historique */
+.bazaar-historique__id {
+  opacity: 0.65;
+  font-family: var(--mono);
+  font-size: 0.8em;
+}
+
+/* Boîte des logs : la liste défile à l'intérieur quand elle devient longue */
+.bazaar-log__liste {
+  max-height: 360px;
+  overflow: auto;
+}
+
+html.tcg-dark .bazaar-historique-vente td {
+  color: #7ee2b4;
+}
+
+html.tcg-dark .bazaar-historique-achat td {
+  color: #ff9aae;
+}

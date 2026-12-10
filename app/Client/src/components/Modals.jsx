@@ -22,7 +22,8 @@ const rareteColors = {
     4: { accent: '#ffd176', rgb: '255, 209, 118' },
 }
 
-export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, onDeleted }) {
+// children : contenu supplémentaire affiché sous les infos de la carte (ex. les offres dans AchatBazaar)
+export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, onDeleted, children }) {
     const [isEditing, setIsEditing] = useState(isNew);
     const [form, setForm] = useState(null);
     const [erreur, setErreur] = useState("");
@@ -325,6 +326,9 @@ export function CardModal({ carte, isNew, isAdmin, token, onClose, onUpdated, on
                     {isEditing && depasseBudget && (
                         <p className="help is-danger">Cette carte dépasse son budget de capacités : retire des capacités ou baisse leur niveau.</p>
                     )}
+
+                    {/* Contenu supplémentaire fourni par la page (hors édition) */}
+                    {!isEditing && children}
 
                     {/* Erreur */}
                     {erreur && (
