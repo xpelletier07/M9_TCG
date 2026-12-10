@@ -12,7 +12,7 @@ import useFiltresCartes from '../hooks/useFiltresCartes';
 import 'bulma/css/bulma.min.css';
 
 function Inventaire() {
-    const { user } = useAuth()
+    const { user, token: authToken } = useAuth()
     // vérifie si l'utilisateur est admin, utilisé seulement pour l'affichage (le serveur vérifie aussi)
     const [isAdmin, setIsAdmin] = useState(false)
     const navigate = useNavigate()
@@ -27,8 +27,7 @@ function Inventaire() {
     const [packs, setPacks] = useState([])
     const [packsDeplies, setPacksDeplies] = useState(false)
     const [packEnOuverture, setPackEnOuverture] = useState(null)
-    // récupérer le token du local storage
-    const token = localStorage.getItem("token")
+    const token = authToken || localStorage.getItem("token")
     const { cartesFiltres, proprietes } = useFiltresCartes(cartes)
 
     // fonction pour obtenir les packs de l'utilisateur

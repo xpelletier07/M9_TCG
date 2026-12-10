@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import { useAuth } from '../auth/AuthContext.jsx'
+import { isAuthSocketError } from '../auth/authErrors.js'
 import CombatResult from '../components/CombatResult.jsx'
 import LeaveConfirmation from '../components/LeaveConfirmation.jsx'
 import ArenaCard from '../components/arena/ArenaCard.jsx'
@@ -21,9 +22,16 @@ import '../css/Arena.css'
 
 const RESULT_REDIRECT_MS = 8000
 const MAX_BOARD = 7
+// Même délai que le serveur : passé ce temps sans reconnexion, la partie est perdue par abandon
+const RECONNECT_GIVE_UP_MS = 60000
+
+function formatSeconds(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000))
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
 
 function Arena() {
-  const { user, token } = useAuth()
+  const { user, token, logout } = useAuth()
   const { matchId } = useParams()
   const navigate = useNavigate()
   const socketRef = useRef(null)
@@ -44,6 +52,10 @@ function Arena() {
   const [toast, setToast] = useState(null)
   // Carte jouée qui attend ses cibles : { instanceId, etapes: ['inspiration', ...], cibles: {} }
   const [pendingPlay, setPendingPlay] = useState(null)
+  // Présence de l'adversaire : { connected, deadline } (deadline = heure locale de l'abandon s'il est absent)
+  const [opponentPresence, setOpponentPresence] = useState({ connected: true, deadline: null })
+  const [now, setNow] = useState(() => Date.now())
+  const giveUpTimerRef = useRef(null)
   const { displayedState: gs, effects, damageNumbers, banner, logEntries, clockOffset, enqueue, isAnimating } = useArenaEvents()
 
   const showToast = useCallback((text) => {
@@ -64,14 +76,48 @@ function Arena() {
     })
     socketRef.current = socket
 
+    // Connexion perdue : socket.io retente seul. On reste dans l'arène pendant le délai de grâce ;
+    // au-delà, la partie est perdue côté serveur et on retourne au matchmaking.
+    function startGiveUpTimer() {
+      if (giveUpTimerRef.current) return
+      giveUpTimerRef.current = setTimeout(() => {
+        giveUpTimerRef.current = null
+        if (!combatEndedRef.current) navigate('/combat', { replace: true })
+      }, RECONNECT_GIVE_UP_MS)
+    }
+
     socket.on('connect', () => {
+      clearTimeout(giveUpTimerRef.current)
+      giveUpTimerRef.current = null
       setConnectionStatus('Connecté')
+      // Rejoindre (ou rejoindre à nouveau après une coupure) : le serveur renvoie l'état de la partie
       socket.emit('combat:join', { matchId, phase: 'arena' })
     })
-    socket.on('disconnect', () => setConnectionStatus('Déconnecté'))
-    socket.on('connect_error', () => {
-      setConnectionStatus('Serveur indisponible')
-      navigate('/combat', { replace: true })
+    socket.on('disconnect', (reason) => {
+      if (combatEndedRef.current) {
+        setConnectionStatus('Déconnecté')
+        return
+      }
+      setConnectionStatus('Reconnexion…')
+      // Coupure volontaire du serveur : socket.io ne retente pas seul
+      if (reason === 'io server disconnect') socket.connect()
+      startGiveUpTimer()
+    })
+    socket.on('connect_error', (err) => {
+      // Token refusé par le serveur -> retour au login (ProtectedRoute redirige)
+      if (isAuthSocketError(err)) {
+        logout()
+        return
+      }
+      setConnectionStatus('Reconnexion…')
+      startGiveUpTimer()
+    })
+    socket.on('combat:presence', ({ serverNow, players }) => {
+      const opponent = players?.find((player) => player.userId !== myUserIdRef.current)
+      if (!opponent) return
+      // L'échéance est convertie en heure locale pour ne pas dépendre du décalage d'horloge avec le serveur
+      const deadline = opponent.reconnectDeadline ? Date.now() + (opponent.reconnectDeadline - serverNow) : null
+      setOpponentPresence({ connected: opponent.connected, deadline })
     })
     socket.on('combat:connected', ({ profile }) => {
       if (profile?.id) myUserIdRef.current = profile.id
@@ -122,14 +168,24 @@ function Arena() {
     return () => {
       socket.disconnect()
       combatEndedRef.current = false
+      clearTimeout(giveUpTimerRef.current)
+      giveUpTimerRef.current = null
       clearTimeout(previewTimerRef.current)
       clearTimeout(resultTimerRef.current)
       clearTimeout(toastTimerRef.current)
       socketRef.current = null
     }
-  }, [matchId, navigate, token, enqueue, isAnimating, showToast])
+  }, [matchId, navigate, token, logout, enqueue, isAnimating, showToast])
 
   const isMyTurn = Boolean(gs?.isMyTurn) && !combatResult && gs?.winnerId == null
+  const opponentAway = !opponentPresence.connected && !combatResult
+
+  // Compte à rebours affiché tant que l'adversaire est absent
+  useEffect(() => {
+    if (!opponentAway) return undefined
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [opponentAway])
 
   const targeting = useArenaTargeting({
     enabled: isMyTurn && !pendingPlay,
@@ -255,6 +311,12 @@ function Arena() {
             <h1 className="arena-title">Match {matchId}</h1>
           </div>
           <div className="arena-header-actions">
+            {gs && (
+              <span className={`arena-connection ${opponentPresence.connected ? 'is-online' : 'is-offline'}`}>
+                <span aria-hidden="true" />
+                {gs.opponentName} : {opponentPresence.connected ? 'en ligne' : 'déconnecté'}
+              </span>
+            )}
             <span className={`arena-connection ${connectionStatus === 'Connecté' ? 'is-online' : 'is-offline'}`}>
               <span aria-hidden="true" />
               {connectionStatus}
@@ -374,6 +436,17 @@ function Arena() {
           </div>
         )}
         {toast && <div className="arena-toast" role="alert">{toast}</div>}
+        {opponentAway && connectionStatus === 'Connecté' && (
+          <div className="arena-presence-alert" role="status">
+            {gs?.opponentName ?? 'Ton adversaire'} s’est déconnecté.
+            {opponentPresence.deadline && <> Abandon automatique dans <strong>{formatSeconds(opponentPresence.deadline - now)}</strong> s’il ne revient pas.</>}
+          </div>
+        )}
+        {connectionStatus === 'Reconnexion…' && !combatResult && (
+          <div className="arena-presence-alert is-self" role="alert">
+            Connexion perdue. Reconnexion en cours… Reviens en moins d’une minute pour continuer la partie.
+          </div>
+        )}
       </div>
 
       <div className={`combat-chat-widget ${isChatOpen ? 'is-open' : ''}`}>

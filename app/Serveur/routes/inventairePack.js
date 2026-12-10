@@ -63,10 +63,11 @@ router.get("/drop-state", async (req, res) => {
         if (authHeader && authHeader.startsWith('Bearer ')) {
             try {
                 const token = authHeader.split(' ')[1]
-                const decoded = jwt.decode(token)
-                if (decoded?.id) userId = decoded.id
+                // verify (et non decode) : un jeton forgé ne doit pas pouvoir se faire passer pour un autre joueur
+                const payload = jwt.verify(token, process.env.JWT_SECRET)
+                if (payload?.id) userId = payload.id
             } catch {
-                // ignore invalid token in public route
+                // jeton invalide ou expiré : la route reste publique, la requête est traitée comme anonyme
             }
         }
         const dropState = await getDropCommunState(userId)

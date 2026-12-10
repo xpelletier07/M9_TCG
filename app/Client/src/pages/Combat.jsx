@@ -17,7 +17,6 @@ function generateMatchCode() {
 function initials(name) {
   return (name ?? '?').trim().slice(0, 2).toUpperCase()
 }
-
 function Combat() {
   const { user, token } = useAuth()
   const {
@@ -227,6 +226,12 @@ function Combat() {
                       {opponent ? initials(opponent.profile?.nom_utilisateur) : '?'}
                     </span>
                     <strong>{opponent?.profile?.nom_utilisateur ?? 'En attente…'}</strong>
+                    {/* Présence de l'adversaire : dès qu'il se déconnecte, il quitte la salle et la place redevient libre */}
+                    {opponent && (
+                      <span className="mm-presence-tag">
+                        <i className="mm-dot is-online" aria-hidden="true" /> En ligne
+                      </span>
+                    )}
                     <span className={`mm-ready ${opponent?.ready ? 'is-ready' : ''}`}>
                       {opponent ? (opponent.ready ? '✓ Prêt' : 'Pas prêt') : 'Place libre'}
                     </span>

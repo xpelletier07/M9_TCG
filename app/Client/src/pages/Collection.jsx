@@ -104,6 +104,7 @@ function Collection() {
                                 <Card
                                     key={carte.id_carte}
                                     carte={carte}
+                                    className="inventory-card--collection"
                                     onClick={() => setCarteSelectionnee(carte)}
                                 />
                             ))}

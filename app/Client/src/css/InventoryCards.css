@@ -1,3 +1,7 @@
+.collection-filters {
+  margin-bottom: 2rem;
+}
+
 .inventory-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -263,6 +267,30 @@
   flex: 1;
   flex-direction: column;
   padding: 0.75rem 0.15rem 0.1rem;
+}
+
+/* La zone de détails conserve une hauteur identique dans la collection. */
+.inventory-card--collection .inventory-card__image-frame {
+  flex-shrink: 0;
+}
+
+.inventory-card--collection .inventory-card__content {
+  flex: 0 0 10rem;
+  min-height: 0;
+}
+
+.inventory-card--collection .inventory-card__details {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.inventory-card--collection .inventory-card__description {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }
 
 .inventory-card__name {

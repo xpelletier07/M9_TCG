@@ -4,19 +4,47 @@ import { Server } from "socket.io";
 import { attack, concede, createGame, endTurn, playCard, redactEventsFor, viewFor } from "./game/engine.js";
 import { getValidDeckSummary, loadDeckCards } from "./game/deckService.js";
 
-export function attachRealtime(server) {
+// Délai de grâce après une déconnexion en pleine partie : le joueur qui revient à temps continue, sinon il abandonne
+export const DISCONNECT_GRACE_MS = 60000;
+
+// `disconnectGraceMs` n'est modifié que par les tests, pour ne pas attendre une minute
+export function attachRealtime(server, { disconnectGraceMs = DISCONNECT_GRACE_MS } = {}) {
 	const io = new Server(server, { cors: { origin: process.env.CLIENT_URL || true } });
-	registerCombat(io.of("/combat"));
+	registerCombat(io.of("/combat"), { disconnectGraceMs });
 	return io;
 }
 
 // Délai pour rejoindre l'arène après le lancement ; au-delà, le joueur absent perd par déconnexion
 const ARENA_JOIN_MS = 20000;
 
-function registerCombat(io) {
-	// État par salle : { started, starting, ended, playerIds, names, game, pendingEvents, introSent, timer, joinTimer }
+function registerCombat(io, { disconnectGraceMs }) {
+	// État par salle : { started, starting, ended, playerIds, names, game, pendingEvents, introSent, timer, joinTimer,
+	//                    disconnectDeadlines (userId -> échéance), endedPayload }
 	const roomStates = new Map();
+	// userId -> minuterie d'abandon ; un joueur n'a qu'une partie en cours à la fois
 	const disconnectTimers = new Map();
+
+	// Envoie à la salle qui est connecté dans l'arène et, pour un absent, l'heure limite de son retour.
+	// Chaque client n'affiche que son adversaire.
+	function emitArenaPresence(room, state) {
+		if (!state?.playerIds) return;
+		const deadlines = state.disconnectDeadlines ?? new Map();
+		io.to(room).emit("combat:presence", {
+			serverNow: Date.now(),
+			players: state.playerIds.map((userId) => ({
+				userId,
+				name: state.names[userId],
+				connected: !deadlines.has(userId),
+				reconnectDeadline: deadlines.get(userId) ?? null,
+			})),
+		});
+	}
+
+	// Le joueur est-il encore présent dans l'arène par un autre onglet ?
+	async function hasOtherArenaSocket(room, userId, socketId) {
+		const members = await io.in(room).fetchSockets();
+		return members.some((m) => m.id !== socketId && m.data.profile?.id === userId && m.data.combatPhase === "arena");
+	}
 
 	async function broadcastRoomState(room) {
 		const members = await io.in(room).fetchSockets();
@@ -106,6 +134,12 @@ function registerCombat(io) {
 		clearTimeout(state.joinTimer);
 		const { winnerId, endReason } = state.game;
 		const loserId = state.playerIds.find((id) => id !== winnerId);
+		// La partie est finie : plus aucune minuterie d'abandon ne doit rester active pour ses joueurs
+		for (const userId of state.playerIds) {
+			clearTimeout(disconnectTimers.get(userId));
+			disconnectTimers.delete(userId);
+		}
+		state.disconnectDeadlines?.clear();
 
 		try {
 			await pool.query(
@@ -118,14 +152,18 @@ function registerCombat(io) {
 
 		const members = await io.in(room).fetchSockets();
 		const arenaMembers = members.filter((m) => m.data.combatPhase === "arena");
-		io.to(room).emit("combat:ended", {
-			winnerId: arenaMembers.find((m) => m.data.profile.id === winnerId)?.id ?? null,
-			loserId: arenaMembers.find((m) => m.data.profile.id === loserId)?.id ?? null,
+		// Gardé pour le joueur qui revient après la fin (ex. abandon par déconnexion) : il voit quand même le résultat
+		state.endedPayload = {
 			winnerUserId: winnerId,
 			loserUserId: loserId,
 			winnerName: state.names[winnerId] ?? "Inconnu",
 			loserName: state.names[loserId] ?? "Inconnu",
 			reason: endReason,
+		};
+		io.to(room).emit("combat:ended", {
+			winnerId: arenaMembers.find((m) => m.data.profile.id === winnerId)?.id ?? null,
+			loserId: arenaMembers.find((m) => m.data.profile.id === loserId)?.id ?? null,
+			...state.endedPayload,
 		});
 	}
 
@@ -172,6 +210,7 @@ function registerCombat(io) {
 		state.game = game;
 		state.pendingEvents = events;
 		state.introSent = new Set();
+		state.disconnectDeadlines = new Map();
 		state.started = true;
 		scheduleTurnTimer(room, state);
 		state.joinTimer = setTimeout(() => {
@@ -206,6 +245,17 @@ function registerCombat(io) {
 		socket.data.deckId = null;
 		socket.emit("combat:connected", { socketId: socket.id, profile: socket.data.profile });
 
+		// Le joueur revient (onglet rouvert, réseau rétabli) alors qu'une de ses parties attend son retour :
+		// on lui indique l'arène à rejoindre pour qu'il puisse continuer avant la fin du délai de grâce.
+		if (disconnectTimers.has(socket.data.profile.id)) {
+			for (const [room, state] of roomStates) {
+				if (state.started && !state.ended && state.disconnectDeadlines?.has(socket.data.profile.id)) {
+					socket.emit("combat:resume", { matchId: room.slice("combat:".length) });
+					break;
+				}
+			}
+		}
+
 		socket.on("combat:join", async ({ matchId = "lobby", phase = "lobby", isPrivate = false } = {}) => {
 			const normalizedMatchId = typeof matchId === "string" ? matchId.trim() : "";
 			if (!normalizedMatchId || normalizedMatchId.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(normalizedMatchId)) {
@@ -218,6 +268,11 @@ function registerCombat(io) {
 			const state = roomStates.get(room);
 			const lobbyMembers = currentMembers.filter((m) => m.data.combatPhase === "lobby");
 
+			// Partie terminée pendant l'absence du joueur (ex. abandon par déconnexion) : il reçoit quand même le résultat
+			if (phase === "arena" && state?.ended && state.endedPayload && state.playerIds?.includes(socket.data.profile.id)) {
+				socket.emit("combat:ended", { winnerId: null, loserId: null, ...state.endedPayload });
+				return;
+			}
 			if (phase === "arena" && (!state?.started || state.ended)) {
 				socket.emit("combat:error", { message: "Cette arène n'est pas encore autorisée." });
 				return;
@@ -228,7 +283,9 @@ function registerCombat(io) {
 			}
 			if (phase === "lobby") {
 				const alreadyInOtherRoom = socket.data.combatRoom && socket.data.combatRoom !== room;
-				const playingElsewhere = [...io.sockets.values()].some((other) => (
+				// Une partie attend son retour : il doit la reprendre (ou l'abandonner) avant d'en commencer une autre
+				const gameAwaitingReturn = disconnectTimers.has(socket.data.profile.id);
+				const playingElsewhere = gameAwaitingReturn || [...io.sockets.values()].some((other) => (
 					other.id !== socket.id
 					&& other.data.profile?.id === socket.data.profile.id
 					&& other.data.combatRoom
@@ -263,11 +320,22 @@ function registerCombat(io) {
 
 			const currentState = roomStates.get(room);
 			if (phase === "arena" && currentState?.game) {
-				// La main de départ n'est animée qu'à la première arrivée du joueur dans l'arène
 				const userId = socket.data.profile.id;
+				// Retour avant la fin du délai de grâce : on annule l'abandon et la partie continue
+				if (disconnectTimers.has(userId)) {
+					clearTimeout(disconnectTimers.get(userId));
+					disconnectTimers.delete(userId);
+					currentState.disconnectDeadlines.delete(userId);
+					io.to(room).emit("combat:message", {
+						message: `${socket.data.profile.nom_utilisateur} est de retour, la partie continue.`,
+						system: true,
+					});
+				}
+				// La main de départ n'est animée qu'à la première arrivée du joueur dans l'arène
 				const intro = currentState.introSent.has(userId) ? [] : currentState.pendingEvents;
 				currentState.introSent.add(userId);
 				socket.emit("combat:game-state", gameStatePayload(currentState, userId, intro));
+				emitArenaPresence(room, currentState);
 			}
 
 			await broadcastRoomState(room);
@@ -409,29 +477,46 @@ function registerCombat(io) {
 			});
 		});
 
-		socket.on("disconnect", () => {
+		socket.on("disconnect", async () => {
 			const room = socket.data.combatRoom;
+			const { id: userId, nom_utilisateur: name } = socket.data.profile;
 			if (room && socket.data.combatPhase === "lobby") {
+				// Salle d'attente : l'adversaire voit tout de suite que la place s'est libérée
+				io.to(room).emit("combat:message", { message: `${name} s'est déconnecté.`, system: true });
 				broadcastRoomState(room);
 				broadcastLobbies();
 			}
 			if (!room || socket.data.combatPhase !== "arena") return;
+
+			const state = roomStates.get(room);
+			if (!state?.game || state.ended || disconnectTimers.has(userId)) return;
+			// Un autre onglet du même joueur est encore dans l'arène : il n'est pas absent
+			if (await hasOtherArenaSocket(room, userId, socket.id)) return;
+			if (state.ended || disconnectTimers.has(userId)) return;
+
 			// On retient la partie en cours : une nouvelle partie dans la même salle ne doit pas être touchée
-			const game = roomStates.get(room)?.game;
+			const game = state.game;
+			const deadline = Date.now() + disconnectGraceMs;
+			state.disconnectDeadlines.set(userId, deadline);
+			io.to(room).emit("combat:message", {
+				message: `${name} s'est déconnecté. Il a ${Math.round(disconnectGraceMs / 1000)} s pour revenir, sinon il abandonne.`,
+				system: true,
+			});
+			emitArenaPresence(room, state);
 
 			const timer = setTimeout(async () => {
-				disconnectTimers.delete(socket.data.profile.id);
-				const state = roomStates.get(room);
-				if (state?.game && state.game === game && !state.ended) {
-					await applyResult(room, state, null, concede(state.game, socket.data.profile.id, "disconnect"));
-				}
+				disconnectTimers.delete(userId);
+				const current = roomStates.get(room);
+				if (!current?.game || current.game !== game || current.ended) return;
+				current.disconnectDeadlines.delete(userId);
 				io.to(room).emit("combat:message", {
-					message: `Le joueur ${socket.data.profile.nom_utilisateur} s'est déconnecté.`,
+					message: `${name} n'est pas revenu à temps : abandon.`,
 					system: true,
 				});
-				broadcastRoomState(room);
-			}, 5000);
-			disconnectTimers.set(socket.data.profile.id, timer);
+				await applyResult(room, current, null, concede(current.game, userId, "disconnect"));
+			}, disconnectGraceMs);
+			timer.unref?.();
+			disconnectTimers.set(userId, timer);
 		});
 	});
 }
