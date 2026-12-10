@@ -498,25 +498,17 @@ describe("Routes /auth", () => {
 
                 const { response, body } = await request("/auth/whoAmI", { headers: authenticatedHeaders() })
 
-        assert.equal(response.status, 500)
-        assert.equal(body.error, "Erreur serveur")
+                assert.equal(response.status, 500)
+                assert.equal(body.error, "Erreur serveur")
+            })
+        })
     })
 })
+
 
 // =============================================================
 // /collection
 // =============================================================
-
-const carteValide = {
-    nomCarte: "Carte test",
-    image: "image.png",
-    description: "Une carte",
-    rarete: "1",
-    valeur: "10",
-    mana: "2",
-    health: "5",
-    damage: "3",
-}
 
 test("GET /collection/all exige une authentification", async () => {
     const { response, body } = await request("/collection/all")
@@ -562,18 +554,6 @@ test("GET /collection/:id retourne 500 sur erreur de base de données", async ()
         assert.equal(body.error, "Erreur serveur")
     })
 })
-
-test("POST /collection/card exige un token", async () => {
-    const { response, body } = await request("/collection/card", {
-        method: "POST",
-        headers: jsonHeaders(),
-        body: JSON.stringify(carteValide),
-    })
-                assert.equal(response.status, 500)
-                assert.equal(body.error, "Erreur serveur")
-            })
-        })
-    })
 
 describe("Routes /collection", () => {
     describe("POST /collection/card", () => {
