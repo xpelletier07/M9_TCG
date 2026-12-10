@@ -158,7 +158,6 @@ Les tickets optionnels (opt) sont abandonnés en premier s'il manque de temps, a
 | 2 | [#62](https://github.com/xpelletier07/M9_TCG/issues/62) | Échange direct entre joueurs : coûteux à développer et le Bazaar couvre déjà le besoin. |
 | 3 | [#61](https://github.com/xpelletier07/M9_TCG/issues/61) | Effets particuliers des cartes uniques : intéressant, mais le combat fonctionne sans. |
 | 4 | [#15](https://github.com/xpelletier07/M9_TCG/issues/15) | A2F : Hors apprentissage |
-| 5 | [#47](https://github.com/xpelletier07/M9_TCG/issues/47) | Historique d'achat et de vente : le Bazaar reste utilisable sans. |
 
 Le déploiement (#230) et les tests (#211) ne sont jamais abandonnés : ce qui marche passe avant ce qui s'ajoute.
 
