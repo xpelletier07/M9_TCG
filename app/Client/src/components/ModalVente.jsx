@@ -89,53 +89,57 @@ export function VentesModal({ carte, token, onClose, onVente, offres }) {
                 {/* Partie gauche : visuel de la carte */}
                 <div className="card-detail-visual">
                     <div className={`card-detail-preview inventory-card--rarity-${carte.rarete}`}>
-                    <div className="card-detail-preview__eyebrow">
-                        <span className="inventory-card__rank">
-                            {raretes[carte.rarete] ?? 'Carte'}
-                        </span>
-                        {carte.id_carte && (
-                            <span className="inventory-card__serial">
-                                ID {String(carte.id_carte).padStart(3, '0')}
+                        <div className="card-detail-preview__eyebrow">
+                            <span className="inventory-card__rank">
+                                {raretes[carte.rarete] ?? 'Carte'}
                             </span>
-                        )}
-                    </div>
-                    <div className="card-detail-preview__image-frame">
-                        {carte.image !== null && (
-                            <img
-                                src={carte.image}
-                                alt={`Image de la carte ${carte.nom_carte}`}
-                                className="inventory-card__image"
-                            />
-                        )}
-                    </div>
-                    <div className="card-detail-preview__footer">
-                        <h2 className="inventory-card__name">{carte.nom_carte}</h2>
-                        {carte.description && (
-                            <p className="inventory-card__description">
-                                {carte.description}
-                            </p>
-                        )}
-                        <div className="inventory-card__stats">
-                            <span className="inventory-card__stat inventory-card__stat--mana" title="Mana">
-                                <span>Mana</span><strong>{carte.mana}</strong>
-                            </span>
-                            <span className="inventory-card__stat inventory-card__stat--health" title="Vie">
-                                <span>Vie</span><strong>{carte.health}</strong>
-                            </span>
-                            <span className="inventory-card__stat inventory-card__stat--damage" title="Dégâts">
-                                <span>ATQ</span><strong>{carte.damage}</strong>
-                            </span>
+                            {carte.id_carte && (
+                                <span className="inventory-card__serial">
+                                    ID {String(carte.id_carte).padStart(3, '0')}
+                                </span>
+                            )}
+                        </div>
+                        <div className="card-detail-preview__image-frame">
+                            {carte.image !== null && (
+                                <img
+                                    src={carte.image}
+                                    alt={`Image de la carte ${carte.nom_carte}`}
+                                    className="inventory-card__image"
+                                />
+                            )}
+                        </div>
+                        <div className="card-detail-preview__footer">
+                            <h2 className="inventory-card__name">{carte.nom_carte}</h2>
+                            {carte.description && (
+                                <p className="inventory-card__description">
+                                    {carte.description}
+                                </p>
+                            )}
+                            <div className="inventory-card__stats">
+                                <span className="inventory-card__stat inventory-card__stat--mana" title="Mana">
+                                    <span>Mana</span><strong>{carte.mana}</strong>
+                                </span>
+                                <span className="inventory-card__stat inventory-card__stat--health" title="Vie">
+                                    <span>Vie</span><strong>{carte.health}</strong>
+                                </span>
+                                <span className="inventory-card__stat inventory-card__stat--damage" title="Dégâts">
+                                    <span>ATQ</span><strong>{carte.damage}</strong>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
-                </div>
                 {/* Partie droite : infos / formulaire */}
                 <div className="card-detail-info">
+                    <div className="card-detail-info__header">
+                        <h1 id="card-modal-title" className="card-detail-title">Offres pour: {carte.nom_carte}</h1>
+                    </div>
                     <div className="card-detail-stats-grid">
                         {(offres.length > 0) ? (
                             offres.map((offre) => (
                                 <div className="card-detail-stat-row" key={offre.id_transaction}>
-                                    <span className="card-detail-stat-value">{offre.prix}</span>
+                                    <span className="card-detail-stat-label">Vendeur: {offre.nom_utilisateur}</span>
+                                    <span className="card-detail-stat-value">{offre.prix}$</span>
                                 </div>
                             ))
                         ) : (
@@ -155,20 +159,20 @@ export function VentesModal({ carte, token, onClose, onVente, offres }) {
 
                 {/* Actions sous les deux colonnes */}
                 <div className="card-detail-actions">
-                        <button type="button" disabled={enCours || prixVente <= 1} className="card-detail-btn card-detail-btn--cancel" onClick={() => { sell(prixVente - 1) }}>1$ moins cher</button>
-                        <button type="button" disabled={enCours} className="card-detail-btn card-detail-btn--edit" onClick={() => { sell(prixVente) }}>Même Prix</button>
-                        <button type="button" disabled={enCours} className="card-detail-btn card-detail-btn--save" onClick={() => { customPrice() }}>{labelCustom}</button>
+                    <button type="button" disabled={enCours || prixVente <= 1} className="card-detail-btn card-detail-btn--cancel" onClick={() => { sell(prixVente - 1) }}>1$ moins cher</button>
+                    <button type="button" disabled={enCours} className="card-detail-btn card-detail-btn--edit" onClick={() => { sell(prixVente) }}>Même Prix</button>
+                    <button type="button" disabled={enCours} className="card-detail-btn card-detail-btn--save" onClick={() => { customPrice() }}>{labelCustom}</button>
+                    <label className="card-detail-input-group">
+                        <span className="card-detail-label">Quantité</span>
+                        <input className="input is-small card-detail-input" type="number" name="quantité" min="1" max={carte.quantite} value={quantite} onChange={(e) => setQuantite(e.target.value)} />
+                    </label>
+                    {!disableCustom && (
                         <label className="card-detail-input-group">
-                            <span className="card-detail-label">Quantité</span>
-                            <input className="input is-small card-detail-input" type="number" name="quantité" min="1" max={carte.quantite} value={quantite} onChange={(e) => setQuantite(e.target.value)} />
+                            <span className="card-detail-label">Prix</span>
+                            <input className="input is-small card-detail-input" type="number" name="prixCustom" min="1" max="10000" value={prixCustom} onChange={(e) => setPrixCustom(e.target.value)} />
                         </label>
-                        {!disableCustom && (
-                            <label className="card-detail-input-group">
-                                <span className="card-detail-label">Prix</span>
-                                <input className="input is-small card-detail-input" type="number" name="prixCustom" min="1" max="10000" value={prixCustom} onChange={(e) => setPrixCustom(e.target.value)} />
-                            </label>
-                        )}
-                        <button type="button" className="card-detail-btn card-detail-btn--close" onClick={onClose}>Fermer</button>
+                    )}
+                    <button type="button" className="card-detail-btn card-detail-btn--close" onClick={onClose}>Fermer</button>
                 </div>
             </div>
         </div>
