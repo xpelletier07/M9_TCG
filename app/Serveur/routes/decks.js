@@ -7,6 +7,14 @@ const DECK_NAME_MAX_LENGTH = 30
 
 router.use(checkAuth)
 
+// Le deck public par défaut (id_utilisateur NULL) ne peut être ni modifié ni supprimé
+const ERREUR_DECK_PUBLIC = { error: "Le deck par défaut ne peut pas être modifié ni supprimé" }
+
+async function estDeckPublic(db, idDeck) {
+    const { rows } = await db.query("select d.id_utilisateur from deck d where d.id_deck = $1", [idDeck])
+    return rows[0]?.id_utilisateur === null
+}
+
 router.get("/cards", async (req, res) => {
     try {
         const result = await pool.query(
@@ -28,6 +36,7 @@ router.get("/decks", async (req, res) => {
     try {
         const result = await pool.query(
             `select d.id_deck, d.nom_deck, d.image, d.cree_le,
+                    (d.id_utilisateur is null) as est_public,
                     coalesce(sum(dc.quantite), 0)::int as total_cartes,
                     (
                         select c.image
@@ -39,9 +48,9 @@ router.get("/decks", async (req, res) => {
                     ) as image_carte_rare
              from deck d
              left join deck_carte dc on dc.id_deck = d.id_deck
-             where d.id_utilisateur = $1
+             where d.id_utilisateur = $1 or d.id_utilisateur is null
              group by d.id_deck, d.image, d.nom_deck, d.cree_le
-             order by d.cree_le desc`,
+             order by est_public desc, d.cree_le desc`,
             [req.user.id]
         )
         res.json(result.rows)
@@ -55,6 +64,7 @@ router.get("/decks/:id", async (req, res) => {
     try {
         const result = await pool.query(
             `select d.id_deck, d.nom_deck, d.image, d.cree_le,
+                    (d.id_utilisateur is null) as est_public,
                     coalesce(json_agg(json_build_object(
                         'id_carte', c.id_carte,
                         'nom_carte', c.nom_carte,
@@ -71,7 +81,7 @@ router.get("/decks/:id", async (req, res) => {
              from deck d
              left join deck_carte dc on dc.id_deck = d.id_deck
              left join carte c on c.id_carte = dc.id_carte
-             where d.id_deck = $1 and d.id_utilisateur = $2
+             where d.id_deck = $1 and (d.id_utilisateur = $2 or d.id_utilisateur is null)
              group by d.id_deck, d.image`,
             [req.params.id, req.user.id]
         )
@@ -120,6 +130,11 @@ router.post("/decks/:id/cards/:idCarte", async (req, res) => {
     const client = await pool.connect()
     try {
         await client.query("begin")
+
+        if (await estDeckPublic(client, req.params.id)) {
+            await client.query("rollback")
+            return res.status(403).json(ERREUR_DECK_PUBLIC)
+        }
 
         const deck = await client.query(
             "select id_deck from deck where id_deck = $1 and id_utilisateur = $2 for update",
@@ -176,6 +191,10 @@ router.delete("/decks/:id/cards/:idCarte", async (req, res) => {
     const removeAll = req.query.all === "true"
 
     try {
+        if (await estDeckPublic(pool, req.params.id)) {
+            return res.status(403).json(ERREUR_DECK_PUBLIC)
+        }
+
         const query = removeAll
             ? `delete from deck_carte dc
                using deck d
@@ -227,6 +246,10 @@ router.patch("/decks/:id", async (req, res) => {
     }
 
     try {
+        if (await estDeckPublic(pool, req.params.id)) {
+            return res.status(403).json(ERREUR_DECK_PUBLIC)
+        }
+
         const hasImage = imageDeck !== null && imageDeck !== undefined && imageDeck !== ""
         const result = await pool.query(
             hasImage
@@ -259,6 +282,10 @@ router.patch("/decks/:id", async (req, res) => {
 
 router.delete("/decks/:id", async (req, res) => {
     try {
+        if (await estDeckPublic(pool, req.params.id)) {
+            return res.status(403).json(ERREUR_DECK_PUBLIC)
+        }
+
         const result = await pool.query(
             "delete from deck where id_deck = $1 and id_utilisateur = $2 returning id_deck",
             [req.params.id, req.user.id]

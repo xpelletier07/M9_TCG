@@ -60,9 +60,11 @@ $$;
 
 
 --Table pour les decks de cartes des utilisateurs
+-- id_utilisateur NULL = deck public par défaut : utilisable par tous, non modifiable,
+-- et ses cartes n'ont pas besoin d'être dans l'inventaire du joueur
 create table if not exists deck (
     id_deck serial primary key,
-    id_utilisateur int not null references utilisateurs(id) on delete cascade,
+    id_utilisateur int references utilisateurs(id) on delete cascade,
     nom_deck varchar(100) not null,
     image TEXT not null,
     cree_le timestamp not null default now()

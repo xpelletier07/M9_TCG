@@ -521,6 +521,7 @@ function Decks() {
                                                         {deck.nom_deck}
                                                     </span>
                                                     <span className="decks-list-meta">
+                                                        {deck.est_public ? 'Deck public · ' : ''}
                                                         {deck.total_cartes ?? 0} carte{(deck.total_cartes ?? 0) > 1 ? 's' : ''}
                                                     </span>
                                                 </div>
@@ -530,7 +531,8 @@ function Decks() {
                                                 </span>
                                             </button>
 
-                                            {/* Actions rapides du deck */}
+                                            {/* Actions rapides du deck (absentes pour le deck public par défaut) */}
+                                            {!deck.est_public && (
                                             <div className="decks-item-actions">
                                                 <button
                                                     type="button"
@@ -555,6 +557,7 @@ function Decks() {
                                                     <i className="fa-solid fa-trash-can" />
                                                 </button>
                                             </div>
+                                            )}
                                         </li>
                                     )
                                 })}
@@ -587,7 +590,11 @@ function Decks() {
 
                                         <div className="decks-hero-meta">
                                             <div className="decks-hero-tag">
-                                                <i className="fa-solid fa-star" /> Deck Actif
+                                                {selectedDeck.est_public ? (
+                                                    <><i className="fa-solid fa-lock" /> Deck public · non modifiable</>
+                                                ) : (
+                                                    <><i className="fa-solid fa-star" /> Deck Actif</>
+                                                )}
                                             </div>
                                             <h2 className="decks-hero-title">{selectedDeck.nom_deck}</h2>
                                             <p className="decks-hero-created">
@@ -595,6 +602,7 @@ function Decks() {
                                             </p>
                                         </div>
 
+                                        {!selectedDeck.est_public && (
                                         <div className="decks-hero-actions">
                                             <button
                                                 className="decks-btn decks-btn--glow"
@@ -622,6 +630,7 @@ function Decks() {
                                                 <i className="fa-solid fa-trash-can" />
                                             </button>
                                         </div>
+                                        )}
                                     </div>
                                 </div>
 
@@ -694,6 +703,7 @@ function Decks() {
                                                         quantite={carte.quantite ?? 1}
                                                         onClick={() => { }}
                                                     />
+                                                    {!selectedDeck.est_public && (
                                                     <button
                                                         className="decks-remove-badge"
                                                         type="button"
@@ -702,6 +712,7 @@ function Decks() {
                                                     >
                                                         <i className="fa-solid fa-minus" />
                                                     </button>
+                                                    )}
                                                 </div>
                                             ))}
                                         </div>
@@ -731,7 +742,7 @@ function Decks() {
             {/* ══════════════════════════════════════════════════════════════
                MINI-PAGE / MODALE DE SÉLECTION DE CARTES ("CARD PICKER")
                ══════════════════════════════════════════════════════════════ */}
-            {showCardPicker && selectedDeck && (
+            {showCardPicker && selectedDeck && !selectedDeck.est_public && (
                 <div
                     className="decks-modal-backdrop"
                     onClick={() => setShowCardPicker(false)}

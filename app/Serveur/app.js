@@ -75,7 +75,7 @@ app.get("/api/drop-timer", (req, res) => {
   })
 })
 
-// Les données de démonstration (comptes, cartes) sont insérées par db/seed.sql,
+// Les données de démonstration (comptes, pack) sont insérées par db/seed.sql,
 // exécuté par PostgreSQL uniquement à la création initiale de la base de données.
 // Important : écouter sur `server` (et non `app`) pour que socket.io reçoive les connexions.
 server.listen(PORT, () => {
