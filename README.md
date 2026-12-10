@@ -4,8 +4,9 @@ M9 TCG est un jeu de cartes à collectionner en ligne pour les étudiants du Col
 
 ## Site en ligne
 
-> ⚠️ **Déploiement à venir.** Le site sera hébergé sur Microsoft Azure (voir la décision 3 dans [03-conception.md](docs/03-conception.md)).
-> L'adresse sera ajoutée ici avant la pose de l'étiquette `finale-v1` : **`<URL-À-COMPLÉTER>`**
+**[https://m9tcg.mexicocentral.cloudapp.azure.com](https://m9tcg.mexicocentral.cloudapp.azure.com)**
+
+Le site est hébergé sur Microsoft Azure (voir la décision 3 dans [03-conception.md](docs/03-conception.md)).
 
 Le site en ligne roule la version de l'étiquette `finale-v1`, posée sur `main`.
 
