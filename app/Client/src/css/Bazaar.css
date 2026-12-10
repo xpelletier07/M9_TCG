@@ -50,6 +50,17 @@
   background: rgba(var(--card-accent-rgb), 0.06);
 }
 
+/* Thème clair du site : le modal passe en clair (voir InventoryCards.css) */
+html:not(.tcg-dark) .bazaar-achat__vide,
+html:not(.tcg-dark) .bazaar-achat__table th {
+  color: #64748b;
+}
+
+html:not(.tcg-dark) .bazaar-achat__table td {
+  border-bottom-color: rgba(13, 42, 110, 0.1);
+  color: #1e293b;
+}
+
 .bazaar-achat__btn {
   padding: 0.3rem 0.75rem;
 }
