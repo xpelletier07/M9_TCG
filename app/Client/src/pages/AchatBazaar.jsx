@@ -146,12 +146,20 @@ function AchatBazaar() {
                         <div className="inventory-cards-grid">
                             {cartesFiltres.map((carte) => (
                                 <div key={carte.id_carte}>
-                                    <Card carte={carte} onClick={() => ouvrirCarte(carte)} />
-                                    <p className="has-text-centered">
-                                        {carte.quantite_en_vente > 0
-                                            ? <strong>À partir de {carte.prix_min} crédits</strong>
-                                            : <span className="has-text-grey">Aucune offre</span>}
-                                    </p>
+                                    <div className={`bazaar-carte ${carte.quantite_en_vente > 0 ? "" : "bazaar-carte--indisponible"}`}>
+                                        <Card carte={carte} onClick={carte.quantite_en_vente > 0 ? () => ouvrirCarte(carte) : undefined} />
+                                        {!(carte.quantite_en_vente > 0) && (
+                                            <div className="bazaar-carte__indisponible">
+                                                <i className="fa-solid fa-lock" aria-hidden="true" />
+                                                <span>Aucune offre</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                    {carte.quantite_en_vente > 0 && (
+                                        <p className="has-text-centered bazaar-disponibilite bazaar-disponibilite--oui">
+                                            <strong>À partir de {carte.prix_min} crédits</strong>
+                                        </p>
+                                    )}
                                     {carte.quantite_en_vente > 0 &&
                                         <p className="has-text-centered is-size-7">
                                             {carte.quantite_en_vente} en vente · {carte.nb_vendeurs} offre(s)
