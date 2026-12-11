@@ -66,7 +66,7 @@ values
     'Guédille au homard', 'Cuistot de nuit', 'Cornichon géant', 'Steamé all-dressed', 'Poutine cochonne',
     'Club sandwich', 'Pizza all-dressed', 'Trio du midi', 'Gérant de nuit', 'Poutine de 3 h du matin'
   ) ORDER BY id_carte),
-  10);
+  10)
 
 ON CONFLICT DO NOTHING;
 
