@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { CardModal } from "../components/Modals";
 import Card from "../components/Card";
+import FiltresCartes from "../components/FiltresCartes";
+import useFiltresCartes from "../hooks/useFiltresCartes";
 
 import { API_BASE_URL } from "../config"
 
@@ -18,18 +20,13 @@ const nouvelleCarte = {
 function Collection() {
     const serveur = API_BASE_URL
     const [cartes, setAllCartes] = useState(null)
-    const [cartesFiltres, setCartes] = useState(null)
-    const [nomCarte, setNomCarte] = useState("")
-    const [mana, setMana] = useState("")
-    const [dmg, setDmg] = useState("")
-    const [rarete, setRarete] = useState("")
-    const [vie, setVie] = useState("")
     const [carteSelectionnee, setCarteSelectionnee] = useState(null)
     const [ajoutCarteOuvert, setAjoutCarteOuvert] = useState(false)
     // variable pour vérifier si l'utilisateur connecté est administrateur, utilisé seulement pour l'affichage, check aussi coté serveur
     const [isAdmin, setIsAdmin] = useState(false)
     // récupérer le token du local storage
     const token = localStorage.getItem("token")
+    const { cartesFiltres, proprietes } = useFiltresCartes(cartes)
 
     // useEffect pour récuperer les cartes au chargement de la page
     useEffect(() => {
@@ -40,7 +37,6 @@ function Collection() {
             if (reponse.ok) {
                 const data = await reponse.json()
                 setAllCartes(data)
-                setCartes(data)
             }
         }
         getCartes().then(() => { console.log("cartes récupérés de l'API") })
@@ -62,132 +58,18 @@ function Collection() {
         getMe()
     }, [token])
 
-    // useEffect pour filtrer les cartes, change lorsqu'un des filtres est changé (nom, rareté, vie, mana, dmg)
-    useEffect(() => {
-        function filtrerCartes() {
-            // si pas encore loadé, return pour ne pas faire crash
-            if (cartes === null) return
-
-            let resultats = cartes
-            // reset les filtres
-            setCartes(cartes)
-
-            // applique les filtres de toutes les options en premier, puis le nom
-            if (mana !== "") {
-                resultats = resultats.filter((a) => a.mana == mana)
-            }
-            if (dmg !== "") {
-                resultats = resultats.filter((a) => a.damage == dmg)
-            }
-            if (rarete !== "") {
-                resultats = resultats.filter((a) => a.rarete == rarete)
-            }
-            if (vie !== "") {
-                resultats = resultats.filter((a) => a.health == vie)
-            }
-
-            // cherche tous les cartes qui ont le nom choisi, appliqué par dessus les autres filtres
-            if (nomCarte !== "") {
-                // change les cartes filtrés en prennant la liste déjà filtrée 
-                // filtre en comparant si le nom (en lower case) comprennent le contenu de la barre de recherche (en lower case)
-                resultats = resultats.filter((a) => a.nom_carte.toLowerCase().includes(nomCarte.toLowerCase()))
-            }
-            setCartes(resultats)
-        }
-        filtrerCartes()
-    }, [nomCarte, mana, dmg, rarete, vie, cartes])
-
     return (
         <main className="content-left-spacing">
             <div className="container">
                 <div className="collection-page-section">
                     <div className="columns">
                         <div className="column has-text-centered">
-                            <h1 className="title">Collection</h1><br />
+                            <h1 className="title">Collection</h1>
                         </div>
                     </div>
-                    {/* label et filtre pour le nom de la carte */}
-                    <div className="collection-filters">
-                        <div className="field is-horizontal">
-                            <div className="field-label is-normal">
-                                <label className="label">Carte</label>
-                            </div>
-                            <div className="field-body">
-                                <div className="field">
-                                    <p className="control is-expanded">
-                                        <input className="input" type="text" placeholder="Nom de la carte" onChange={(e) => setNomCarte(e.target.value)} />
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        {/* label et filtre pour la rareté de la carte */}
-                        <div className="field is-horizontal">
-                            <div className="field-label is-normal">
-                                <label className="label">Rareté</label>
-                            </div>
-                            <div className="field-body">
-                                <div className="field">
-                                    <div className="control" style={{ minWidth: "100px" }}>
-                                        <div className="select is-fullwidth">
-                                            <select onChange={(e) => setRarete(e.target.value)}>
-                                                <option></option>
-                                                {/* value de 1-4 pour check comme dans la bd */}
-                                                <option value={1}>Commun</option>
-                                                <option value={2}>Rare</option>
-                                                <option value={3}>Epique</option>
-                                                <option value={4}>Légendaire</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {/* label et filtre pour le mana de la carte */}
-                        <div className="field is-horizontal">
-                            <div className="field-label is-normal">
-                                <label className="label">Mana</label>
-                            </div>
-                            <div className="field-body">
-                                <div className="field">
-                                    <div className="control" style={{ minWidth: "75px" }}>
-                                        <div className="is-fullwidth">
-                                            <input className="input" type="number" min={"0"} max={"10"} onChange={(e) => setMana(e.target.value)} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {/* label et filtre pour l'attaque de la carte */}
-                        <div className="field is-horizontal">
-                            <div className="field-label is-normal">
-                                <label className="label">Attaque</label>
-                            </div>
-                            <div className="field-body">
-                                <div className="field">
-                                    <div className="control" style={{ minWidth: "75px" }}>
-                                        <div className="is-fullwidth">
-                                            <input className="input" type="number" min={"0"} max={"1000"} onChange={(e) => setDmg(e.target.value)} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {/* label et filtre pour la vie de la carte */}
-                        <div className="field is-horizontal">
-                            <div className="field-label is-normal">
-                                <label className="label">Vie</label>
-                            </div>
-                            <div className="field-body">
-                                <div className="field">
-                                    <div className="control" style={{ minWidth: "75px" }}>
-                                        <div className="is-fullwidth">
-                                            <input className="input" type="number" min={"1"} max={"1000"} onChange={(e) => setVie(e.target.value)} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    {/* Boîte des filtres */}
+                    <FiltresCartes sousTitre="COLLECTION" {...proprietes} />
+
                     {/* boutton pour ajouter une carte dans la collection 
                         s'affiche seulement lorsque l'utilisateur connecté est admin*/}
                     {isAdmin &&
@@ -213,12 +95,16 @@ function Collection() {
                             }}
                         />
                     )}
+                    {cartesFiltres != null && cartesFiltres.length === 0 &&
+                        <p className="has-text-centered">Aucune carte ne correspond aux filtres.</p>
+                    }
                     {cartesFiltres != null &&
                         <div className="inventory-cards-grid">
                             {cartesFiltres.map((carte) => (
                                 <Card
                                     key={carte.id_carte}
                                     carte={carte}
+                                    className="inventory-card--collection"
                                     onClick={() => setCarteSelectionnee(carte)}
                                 />
                             ))}

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import Card from '../components/Card'
 import { useAuth } from '../auth/AuthContext'
-import { API_BASE_URL } from '../config'
+import { API_BASE_URL, SOCKET_URL } from '../config'
 import '../css/ClaimCarte.css'
 
 const rarityMeta = {
@@ -147,7 +147,7 @@ function ClaimCarte() {
         // Quand un autre joueur claim la dernière carte et déclenche le cooldown,
         // on reçoit drop:updated immédiatement sans attendre le poll.
         try {
-            socket = io(API_BASE_URL)
+            socket = io(SOCKET_URL)
             socket.on('drop:updated', () => {
                 if (!cancelled) fetchClaimStatus()
             })

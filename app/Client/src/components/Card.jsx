@@ -22,7 +22,7 @@ export default function Card({ carte, onClick, quantite = 1, className = '' }) {
             tabIndex: 0,
             onClick,
             onKeyDown: (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
                     event.preventDefault()
                     onClick()
                 }
@@ -65,12 +65,13 @@ export default function Card({ carte, onClick, quantite = 1, className = '' }) {
             </div>
             <div className="inventory-card__content">
                 <h3 className="inventory-card__name">{carte.nom_carte}</h3>
+                <div className="inventory-card__details" tabIndex={className.includes('inventory-card--collection') ? 0 : undefined} aria-label="Détails de la carte">
                 {capacites.length > 0 && (
                     <ul className="inventory-card__keywords">
                         {capacites.map((capacite) => (
-                            <li key={capacite.id} className="inventory-card__keyword" title={capacite.texte}>
+                            <li key={capacite.id} className="inventory-card__keyword" title={libelleCapacite(capacite)} aria-label={libelleCapacite(capacite)}>
                                 <span aria-hidden="true">{capacite.icone}</span>
-                                {libelleCapacite(capacite)}
+                                {capacite.gradue && <span aria-hidden="true">{capacite.niveau}</span>}
                             </li>
                         ))}
                     </ul>
@@ -78,6 +79,7 @@ export default function Card({ carte, onClick, quantite = 1, className = '' }) {
                 {carte.description && (
                     <p className="inventory-card__description">{carte.description}</p>
                 )}
+                </div>
                 <div className="inventory-card__stats">
                     <span className="inventory-card__stat inventory-card__stat--mana" title="Mana">
                         <span>Mana</span><strong>{carte.mana}</strong>

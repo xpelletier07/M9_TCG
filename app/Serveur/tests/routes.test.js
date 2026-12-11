@@ -503,45 +503,55 @@ describe("Routes /auth", () => {
             })
         })
     })
+})
 
-    describe("PUT /auth/makeMeAdmin", () => {
-        test("exige une authentification", async () => {
-            const { response, body } = await request("/auth/makeMeAdmin", { method: "PUT" })
 
-            assert.equal(response.status, 401)
-            assert.equal(body.error, "Authentification requise")
-        })
+// =============================================================
+// /collection
+// =============================================================
 
-        test("passe l'utilisateur connecté au statut admin", async () => {
-            let queryParams
-            setQueryResult((sql, params) => {
-                queryParams = params
-                return { rows: [], rowCount: 1 }
-            })
+test("GET /collection/all exige une authentification", async () => {
+    const { response, body } = await request("/collection/all")
 
-            const { response, body } = await request("/auth/makeMeAdmin", {
-                method: "PUT",
-                headers: authenticatedHeaders(),
-            })
+    assert.equal(response.status, 401)
+    assert.equal(body.error, "Authentification requise")
+})
 
-            assert.equal(response.status, 204)
-            assert.equal(body, null)
-            assert.deepEqual(queryParams, ["admin", 7])
-        })
+test("GET /collection/all retourne 500 sur erreur de base de données", async () => {
+    await withSilentErrors(async () => {
+        setQueryError()
 
-        test("retourne 500 sur erreur de base de données", async () => {
-            await withSilentErrors(async () => {
-                setQueryError()
+        const { response, body } = await request("/collection/all", { headers: authenticatedHeaders() })
 
-                const { response, body } = await request("/auth/makeMeAdmin", {
-                    method: "PUT",
-                    headers: authenticatedHeaders(),
-                })
+        assert.equal(response.status, 500)
+        assert.equal(body.error, "Erreur serveur")
+    })
+})
 
-                assert.equal(response.status, 500)
-                assert.equal(body.error, "Erreur serveur")
-            })
-        })
+test("GET /collection/:id exige une authentification", async () => {
+    const { response, body } = await request("/collection/3")
+
+    assert.equal(response.status, 401)
+    assert.equal(body.error, "Authentification requise")
+})
+
+test("GET /collection/:id retourne 404 si la carte n'existe pas", async () => {
+    setQueryResult({ rows: [], rowCount: 0 })
+
+    const { response, body } = await request("/collection/999", { headers: authenticatedHeaders() })
+
+    assert.equal(response.status, 404)
+    assert.equal(body.erreur, "Id non trouvé dans la bd.")
+})
+
+test("GET /collection/:id retourne 500 sur erreur de base de données", async () => {
+    await withSilentErrors(async () => {
+        setQueryError()
+
+        const { response, body } = await request("/collection/3", { headers: authenticatedHeaders() })
+
+        assert.equal(response.status, 500)
+        assert.equal(body.error, "Erreur serveur")
     })
 })
 
@@ -1675,6 +1685,53 @@ describe("Routes /inventory", () => {
                 assert.equal(response.status, 500)
                 assert.equal(body.error, "Erreur serveur")
             })
+        })
+    })
+
+    describe("Deck public par défaut", () => {
+        // La vérification du deck public renvoie id_utilisateur NULL ; aucune écriture ne doit suivre
+        function mockDeckPublic(appels) {
+            setQueryResult((sql) => {
+                appels.push(sql)
+                return { rows: [{ id_utilisateur: null }], rowCount: 1 }
+            })
+        }
+
+        for (const [method, path, body] of [
+            ["PATCH", "/inventory/decks/1", { nomDeck: "Nouveau nom" }],
+            ["DELETE", "/inventory/decks/1", undefined],
+            ["POST", "/inventory/decks/1/cards/5", undefined],
+            ["DELETE", "/inventory/decks/1/cards/5", undefined],
+        ]) {
+            test(`${method} ${path} retourne 403`, async () => {
+                const appels = []
+                mockDeckPublic(appels)
+
+                const { response, body: res } = await request(path, {
+                    method,
+                    headers: jsonHeaders(authenticatedHeaders()),
+                    body: body ? JSON.stringify(body) : undefined,
+                })
+
+                assert.equal(response.status, 403)
+                assert.match(res.error, /deck par défaut/)
+                assert.ok(appels.some((sql) => sql.includes("select d.id_utilisateur from deck d")))
+                assert.ok(appels.every((sql) => !/^\s*(insert|update|delete)|with target/i.test(sql)))
+            })
+        }
+
+        test("GET /inventory/decks inclut les decks publics", async () => {
+            let requete
+            setQueryResult((sql) => {
+                requete = sql
+                return { rows: [{ id_deck: 1, nom_deck: "Deck de départ", est_public: true }], rowCount: 1 }
+            })
+
+            const { response, body } = await request("/inventory/decks", { headers: authenticatedHeaders() })
+
+            assert.equal(response.status, 200)
+            assert.equal(body[0].est_public, true)
+            assert.match(requete, /id_utilisateur is null/)
         })
     })
 

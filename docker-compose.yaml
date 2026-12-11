@@ -23,6 +23,9 @@ services:
       PORT: 3000
       DATABASE_URL: postgres://postgres:postgres@db:5432/m9tcg
       JWT_SECRET: cle-locale-m9tcg
+      # Lues depuis le fichier .env à la racine (voir .env.example)
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
     volumes:
       - ./app/Serveur:/app
       - /app/node_modules
@@ -43,10 +46,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       # Exécutés dans l'ordre alphabétique, uniquement à la création de la base : db.sql (tables), seed.sql (données)
-      # puis zz-seed-combat-test.sql (données de test du combat ; retirer cette ligne pour ne plus les charger)
       - ./app/Serveur/db/db.sql:/docker-entrypoint-initdb.d/db.sql:ro
       - ./app/Serveur/db/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
-      - ./app/Serveur/db/seed-combat-test.sql:/docker-entrypoint-initdb.d/zz-seed-combat-test.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d m9tcg"]
       interval: 5s

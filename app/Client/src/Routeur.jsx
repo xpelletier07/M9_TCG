@@ -8,6 +8,8 @@ import GithubCallback from './pages/auth/GithubCallback.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Collection from './pages/Collection.jsx'
 import Bazaar from './pages/Bazaar.jsx'
+import AchatBazaar from './pages/AchatBazaar.jsx'
+import VentesBazaar from './pages/VentesBazaar.jsx'
 import Inventaire from './pages/Inventaire.jsx'
 import OuverturePack from './pages/OuverturePack.jsx'
 import Combat from './pages/Combat.jsx'
@@ -28,6 +30,8 @@ function Routeur() {
                         <Route index element={<Dashboard />} />
                         <Route path="collection" element={<Collection />} />
                         <Route path="bazaar" element={<Bazaar />} />
+                        <Route path="bazaar/acheter" element={<AchatBazaar />} />
+                        <Route path="ventes" element={<VentesBazaar />} />
                         <Route path="inventaire" element={<Inventaire />} />
                         <Route path="ouverture-pack/:idPack" element={<OuverturePack />} />
                         <Route path="combat" element={<Combat />} />

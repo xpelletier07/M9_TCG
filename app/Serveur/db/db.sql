@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     github_id VARCHAR(50) UNIQUE,
     cree_le TIMESTAMP NOT NULL DEFAULT NOW(),
     statut VARCHAR(50) default 'actif',
-    credits FLOAT NOT NULL DEFAULT 1000 CHECK (credits >= 0),
+    credits INT NOT NULL DEFAULT 1000 CHECK (credits >= 0),
     avatar_url TEXT,
     dernier_drop_pack_at TIMESTAMPTZ,
     dernier_claim_carte_at TIMESTAMPTZ
@@ -30,7 +30,7 @@ create table if not exists carte (
     image TEXT not null,
     description varchar(255),
     rarete int not null,
-    valeur float not null,
+    valeur int not null,
     mana int not null,
     health int not null,
     damage int not null,
@@ -60,9 +60,11 @@ $$;
 
 
 --Table pour les decks de cartes des utilisateurs
+-- id_utilisateur NULL = deck public par défaut : utilisable par tous, non modifiable,
+-- et ses cartes n'ont pas besoin d'être dans l'inventaire du joueur
 create table if not exists deck (
     id_deck serial primary key,
-    id_utilisateur int not null references utilisateurs(id) on delete cascade,
+    id_utilisateur int references utilisateurs(id) on delete cascade,
     nom_deck varchar(100) not null,
     image TEXT not null,
     cree_le timestamp not null default now()
@@ -143,3 +145,28 @@ CREATE TABLE IF NOT EXISTS combat_joueurs (
     whoami VARCHAR(50) NOT NULL,
     PRIMARY KEY (id_combat, id_utilisateur)
 );
+
+DO $$
+BEGIN
+    RAISE NOTICE 'Table combat_joueurs successfully created';
+END
+$$;
+
+-- Table pour les ventes et l'historique
+CREATE TABLE IF NOT EXISTS ventes (
+    id_transaction serial primary key,
+    id_vendeur int not null references utilisateurs(id) on delete cascade,
+    -- Peut être null puisque l'on crée une offre de vente qui va prendre du temps à être remplie
+    id_acheteur int references utilisateurs(id) on delete cascade,
+    id_carte int references carte(id_carte),
+    prix int not null,
+    -- ne default pas à now puisqu'on garde seulement la date à laquelle la transaction à été completé
+    date_transaction TIMESTAMPTZ,
+    date_mise_en_vente TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+DO $$
+BEGIN
+    RAISE NOTICE 'Table ventes successfully created';
+END
+$$;

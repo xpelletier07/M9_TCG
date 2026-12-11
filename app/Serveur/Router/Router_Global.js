@@ -10,6 +10,8 @@ import inventairePackRouter from "../routes/inventairePack.js"
 import creditsRouter from "../routes/credits.js"
 import settingsRouter from "../routes/settings.js"
 import randomCardRouter from "../routes/randomcard.js"
+import bazaarRouter from "../routes/bazaar.js"
+import ventesBazaar from "../routes/ventesBazaar.js"
 import combatDecksRouter from "../routes/combatDecks.js"
 
 
@@ -24,9 +26,11 @@ apiRouter.use("/inventaire-pack", inventairePackRouter)
 apiRouter.use("/credits", creditsRouter)
 apiRouter.use("/settings", settingsRouter)
 apiRouter.use("/cards", randomCardRouter)
+apiRouter.use("/bazaar", bazaarRouter)
 apiRouter.use("/combat", combatDecksRouter)
 apiRouter.use(carteRouter)
 apiRouter.use(inventaireRouter)
+apiRouter.use("/venteBazaar", ventesBazaar)
 
 
 export default apiRouter

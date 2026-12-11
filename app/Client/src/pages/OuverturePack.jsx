@@ -11,11 +11,9 @@ const rareteLabels = {
     3: 'Épique',
     4: 'Légendaire',
 }
-// récupérer le token du local storage
-const token = localStorage.getItem("token")
-
 function OuverturePack() {
-    const { user } = useAuth()
+    const { user, token: authToken } = useAuth()
+    const token = authToken || localStorage.getItem("token")
     const params = useParams()
     const navigate = useNavigate()
     const [cartes, setCartes] = useState([])
@@ -24,6 +22,13 @@ function OuverturePack() {
     const [erreur, setErreur] = useState(null)
 
     useEffect(() => {
+        if (!token || !user?.id) {
+            setChargement(false)
+            setErreur("Authentification requise.")
+            return
+        }
+
+        let cancelled = false
         async function chargerCartes() {
             setChargement(true)
             setErreur(null)
@@ -57,16 +62,25 @@ function OuverturePack() {
                         return reponseCarte.json()
                     })
                 )
-                setCartes(detailsCartes)
+                if (!cancelled) {
+                    setCartes(detailsCartes)
+                }
             } catch (err) {
-                setCartes([])
-                setErreur(err.message)
+                if (!cancelled) {
+                    setCartes([])
+                    setErreur(err.message)
+                }
             } finally {
-                setChargement(false)
+                if (!cancelled) {
+                    setChargement(false)
+                }
             }
         }
         chargerCartes()
-    }, [])
+        return () => {
+            cancelled = true
+        }
+    }, [params.idPack, token, user?.id])
 
     function retournerCarte(index) {
         setCartesRetournees((cartesActuelles) => {

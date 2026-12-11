@@ -1,3 +1,7 @@
+.collection-filters {
+  margin-bottom: 2rem;
+}
+
 .inventory-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -263,6 +267,30 @@
   flex: 1;
   flex-direction: column;
   padding: 0.75rem 0.15rem 0.1rem;
+}
+
+/* La zone de détails conserve une hauteur identique dans la collection. */
+.inventory-card--collection .inventory-card__image-frame {
+  flex-shrink: 0;
+}
+
+.inventory-card--collection .inventory-card__content {
+  flex: 0 0 10rem;
+  min-height: 0;
+}
+
+.inventory-card--collection .inventory-card__details {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.inventory-card--collection .inventory-card__description {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }
 
 .inventory-card__name {
@@ -533,6 +561,16 @@
   z-index: 10;
 }
 
+.card-detail-panel--vente {
+  flex-wrap: wrap;
+}
+
+.card-detail-panel--vente > .card-detail-actions {
+  flex: 0 0 100%;
+  margin-top: 0;
+  padding: 1.25rem 2rem 1.5rem;
+}
+
 @keyframes card-detail-in {
   from { opacity: 0; transform: scale(0.93) translateY(16px); }
   to   { opacity: 1; transform: scale(1)   translateY(0);     }
@@ -797,6 +835,22 @@
   border-top: 1px solid rgba(var(--card-accent-rgb), 0.14);
 }
 
+.card-detail-input-group {
+  display: flex;
+  flex: 0 0 5rem;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-detail-input-group .card-detail-label {
+  margin-bottom: 0;
+  font-size: x-small;
+}
+
+.card-detail-actions .card-detail-input {
+  width: 100%;
+}
+
 .card-detail-btn {
   display: inline-flex;
   align-items: center;
@@ -877,4 +931,204 @@
   .card-detail-title {
     font-size: 1.2rem;
   }
+}
+
+/* =============================================
+   CARD DETAIL MODAL — thème clair
+   Le modal est sombre par défaut (= thème sombre du site). Quand le site est en clair
+   (pas de classe html.tcg-dark), le panneau passe en clair. L'aperçu de la carte à gauche
+   suit le thème clair des cartes (voir la section CARTES — thème clair plus bas).
+   --card-accent-text : version foncée de la couleur de rareté, lisible sur fond blanc.
+   ============================================= */
+
+html:not(.tcg-dark) .card-detail-modal .modal-background {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+html:not(.tcg-dark) .card-detail-panel {
+  --card-accent-text: color-mix(in srgb, var(--card-accent) 45%, #0f172a);
+  background: linear-gradient(145deg, #ffffff 0%, #f5f8fe 55%, #eaf1fb 100%);
+  box-shadow:
+    0 24px 60px rgba(13, 42, 110, 0.22),
+    0 0 40px rgba(var(--card-accent-rgb), 0.18),
+    inset 0 0 0 1px rgba(var(--card-accent-rgb), 0.25);
+  color: #1e293b;
+}
+
+html:not(.tcg-dark) .card-detail-close {
+  background: #fff;
+  color: var(--card-accent-text);
+}
+html:not(.tcg-dark) .card-detail-close:hover {
+  background: rgba(var(--card-accent-rgb), 0.18);
+  color: #0f172a;
+}
+
+html:not(.tcg-dark) .card-detail-visual {
+  background: rgba(13, 42, 110, 0.04);
+}
+
+html:not(.tcg-dark) .card-detail-title {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+html:not(.tcg-dark) .card-detail-info .card-detail-rarity-badge {
+  color: var(--card-accent-text);
+}
+
+html:not(.tcg-dark) .card-detail-description {
+  color: #475569;
+}
+
+html:not(.tcg-dark) .card-detail-stat-row {
+  border-color: rgba(13, 42, 110, 0.12);
+  background: rgba(13, 42, 110, 0.04);
+}
+html:not(.tcg-dark) .card-detail-stat-row--mana   { border-color: rgba(37, 99, 235, 0.25); }
+html:not(.tcg-dark) .card-detail-stat-row--health { border-color: rgba(225, 29, 72, 0.25); }
+html:not(.tcg-dark) .card-detail-stat-row--damage { border-color: rgba(217, 119, 6, 0.28); }
+
+html:not(.tcg-dark) .card-detail-stat-label,
+html:not(.tcg-dark) .card-detail-label {
+  color: #64748b;
+}
+
+html:not(.tcg-dark) .card-detail-stat-value          { color: #0f172a; }
+html:not(.tcg-dark) .card-detail-stat-value--mana    { color: #2563eb; }
+html:not(.tcg-dark) .card-detail-stat-value--health  { color: #e11d48; }
+html:not(.tcg-dark) .card-detail-stat-value--damage  { color: #b45309; }
+
+html:not(.tcg-dark) .card-detail-input,
+html:not(.tcg-dark) .card-detail-textarea,
+html:not(.tcg-dark) .card-detail-select {
+  background: #fff !important;
+  color: #1e293b !important;
+}
+
+/* Boutons */
+html:not(.tcg-dark) .card-detail-btn--close {
+  background: rgba(13, 42, 110, 0.05);
+  border-color: rgba(13, 42, 110, 0.2);
+  color: #475569;
+}
+html:not(.tcg-dark) .card-detail-btn--close:hover { background: rgba(13, 42, 110, 0.1); border-color: rgba(13, 42, 110, 0.35); }
+
+html:not(.tcg-dark) .card-detail-btn--edit {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #b45309;
+}
+html:not(.tcg-dark) .card-detail-btn--edit:hover { background: rgba(245, 158, 11, 0.22); border-color: #d97706; }
+
+html:not(.tcg-dark) .card-detail-btn--delete {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #dc2626;
+}
+html:not(.tcg-dark) .card-detail-btn--delete:hover { background: rgba(220, 38, 38, 0.16); border-color: #dc2626; }
+
+html:not(.tcg-dark) .card-detail-btn--save {
+  color: var(--card-accent-text);
+}
+html:not(.tcg-dark) .card-detail-btn--save:hover { border-color: var(--card-accent-text); }
+
+html:not(.tcg-dark) .card-detail-btn--cancel {
+  background: rgba(13, 42, 110, 0.04);
+  border-color: rgba(13, 42, 110, 0.18);
+  color: #64748b;
+}
+html:not(.tcg-dark) .card-detail-btn--cancel:hover { background: rgba(13, 42, 110, 0.09); }
+
+/* =============================================
+   CARTES — thème clair
+   Les cartes (composant Card : grilles, decks, arène) et l'aperçu du modal sont sombres
+   par défaut ; en thème clair, le cadre passe en blanc / bleu pâle. Le cadre de l'image
+   reste sombre pour que les illustrations ressortent.
+   ============================================= */
+
+html:not(.tcg-dark) .inventory-card,
+html:not(.tcg-dark) .card-detail-preview {
+  --card-accent-text: color-mix(in srgb, var(--card-accent) 45%, #0f172a);
+  border-color: color-mix(in srgb, var(--card-accent) 80%, #334155);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(var(--card-accent-rgb), 0.2), transparent 50%),
+    linear-gradient(155deg, #ffffff 0%, #f3f7fd 48%, #e8eff9 100%);
+  box-shadow:
+    0 10px 22px rgba(13, 42, 110, 0.14),
+    0 0 14px rgba(var(--card-accent-rgb), 0.2),
+    inset 0 0 0 1px rgba(var(--card-accent-rgb), 0.3);
+  color: #1e293b;
+}
+
+html:not(.tcg-dark) .inventory-card:hover {
+  border-color: var(--card-accent-text);
+  box-shadow:
+    0 18px 32px rgba(13, 42, 110, 0.2),
+    0 0 26px rgba(var(--card-accent-rgb), 0.45),
+    inset 0 0 0 1px rgba(var(--card-accent-rgb), 0.4);
+}
+
+html:not(.tcg-dark) .inventory-card__rank,
+html:not(.tcg-dark) .inventory-card__keyword {
+  background: rgba(var(--card-accent-rgb), 0.2);
+  box-shadow: none;
+  color: var(--card-accent-text);
+}
+
+html:not(.tcg-dark) .inventory-card__quantity,
+html:not(.tcg-dark) .inventory-card:hover .inventory-card__quantity {
+  background:
+    linear-gradient(180deg, rgba(var(--card-accent-rgb), 0.3) 0%, rgba(var(--card-accent-rgb), 0.12) 100%),
+    #ffffff;
+  box-shadow: 0 0 8px rgba(var(--card-accent-rgb), 0.3);
+}
+
+html:not(.tcg-dark) .inventory-card__quantity-prefix {
+  color: var(--card-accent-text);
+  text-shadow: none;
+}
+
+html:not(.tcg-dark) .inventory-card__quantity-value {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+html:not(.tcg-dark) .inventory-card__serial {
+  color: #64748b;
+}
+
+html:not(.tcg-dark) .inventory-card__name {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+html:not(.tcg-dark) .inventory-card__description {
+  color: #475569;
+}
+
+html:not(.tcg-dark) .inventory-card__stats {
+  border-top-color: rgba(13, 42, 110, 0.12);
+}
+
+html:not(.tcg-dark) .inventory-card__stat {
+  border-color: rgba(13, 42, 110, 0.14);
+  background: rgba(13, 42, 110, 0.05);
+  color: #64748b;
+}
+
+html:not(.tcg-dark) .inventory-card__stat strong          { color: #0f172a; }
+html:not(.tcg-dark) .inventory-card__stat--mana           { border-color: rgba(37, 99, 235, 0.3); }
+html:not(.tcg-dark) .inventory-card__stat--mana strong    { color: #2563eb; }
+html:not(.tcg-dark) .inventory-card__stat--health         { border-color: rgba(225, 29, 72, 0.3); }
+html:not(.tcg-dark) .inventory-card__stat--health strong  { color: #e11d48; }
+html:not(.tcg-dark) .inventory-card__stat--damage         { border-color: rgba(217, 119, 6, 0.35); }
+html:not(.tcg-dark) .inventory-card__stat--damage strong  { color: #b45309; }
+
+html:not(.tcg-dark) .inventory-card__value {
+  color: #64748b;
+}
+
+html:not(.tcg-dark) .inventory-card__value strong {
+  color: #b45309;
 }

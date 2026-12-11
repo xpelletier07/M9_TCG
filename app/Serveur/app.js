@@ -7,11 +7,14 @@ import apiRouter from "./Router/Router_Global.js"
 import { attachRealtime } from "./realtime.js"
 import jwt from "jsonwebtoken"
 import { getConnectedUsersCount, recordUserActivity, setDropCommunIo } from "./services/dropCommunService.js"
+import { setBazaarIo } from "./services/bazaarRealTimeService.js";
 
 const app = express();
 const server = createServer(app);
 const io = attachRealtime(server);
 setDropCommunIo(io);
+// initialise le socket.io pour le Bazaar
+setBazaarIo(io)
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
@@ -75,7 +78,7 @@ app.get("/api/drop-timer", (req, res) => {
   })
 })
 
-// Les données de démonstration (comptes, cartes) sont insérées par db/seed.sql,
+// Les données de démonstration (comptes, pack) sont insérées par db/seed.sql,
 // exécuté par PostgreSQL uniquement à la création initiale de la base de données.
 // Important : écouter sur `server` (et non `app`) pour que socket.io reçoive les connexions.
 server.listen(PORT, () => {

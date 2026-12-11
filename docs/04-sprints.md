@@ -76,3 +76,94 @@ Version béta améliorant les fonctionnalités du sprint 1 et posant les bases d
 Grand total des points: 5 + 3 + 3 + 1 + 5 + 3 + 3 = 23 (les 5 points de #46 sont déplacés au sprint 3 et ne sont pas comptés)
 
 Notre estimé initial était de 38 points pour le sprint 2, contre seulement ~20 pour le sprint 3. Nous avons donc déplacé la vente sur le Bazaar (#46) au sprint 3 pour équilibrer la charge. Avec les 23 points livrés, notre vélocité réelle est de 23 points, un peu sous les 25 points par sprint estimés après le sprint 1 (27 points livrés au sprint 1). Plusieurs examens durant la semaine du 26 octobre ont aussi ralenti le travail de la plupart des membres de l'équipe.
+
+
+
+
+
+## Objectif du sprint 3
+Livrer une version finale en ligne, stable et sans bogue visible, où les joueurs peuvent combattre en temps réel, vendre et acheter sur le Bazaar et réclamer les drops partagés.
+
+**Responsable de la mêlée :** Lotfi
+
+## Capacité
+| Élément | Calcul |
+|---------|--------|
+| Vélocité sprint 1 | 27 points |
+| Vélocité sprint 2 | 23 points |
+| Moyenne (sprint de 3 semaines) | (27 + 23) / 2 = 25 points |
+| Ramenée à 4 semaines | 25 * 4/3 ≈ 33 points |
+| Réservé au déploiement, aux tests sur le site en ligne et aux bogues | ~7 points (#230, #211) |
+
+## Récits engagés
+| Numéro Récit | Titre du Récit | Points | Responsable | Commentaires |
+|--------------|----------------|--------|-------------|--------------|
+| [#52](https://github.com/xpelletier07/M9_TCG/issues/52) | Créer le gameplay de combat | 8 | Xavier | Cœur temps réel du projet : tours, mana, vie, synchronisation des deux joueurs par Socket.IO. |
+| [#51](https://github.com/xpelletier07/M9_TCG/issues/51) | Système de matchmaking | 3 | William, Xavier | Jumelage de deux joueurs dans une salle de combat. |
+| [#46](https://github.com/xpelletier07/M9_TCG/issues/46) | Vendre sur le Bazaar | 5 | Alek | Reporté du sprint 2. Point de concurrence : deux achats simultanés de la même offre. |
+| [#47](https://github.com/xpelletier07/M9_TCG/issues/47) | Historique d'achat et de vente | 3 | Alek, Marco | |
+| [#168](https://github.com/xpelletier07/M9_TCG/issues/168) | Drop de cartes en temps réel (finition) | 3 | - | Premier arrivé, premier servi entre plusieurs navigateurs. |
+| [#158](https://github.com/xpelletier07/M9_TCG/issues/158) | Implémentation finale des decks | 2 | Lotfi | Decks utilisables en combat. |
+| [#150](https://github.com/xpelletier07/M9_TCG/issues/150) | Historique de combat | 2 | Lotfi | Résultats des dernières parties. |
+| [#211](https://github.com/xpelletier07/M9_TCG/issues/211) | Tests (un test par récit, tests de refus, concurrence) | 2 | Xavier | Réservé à la qualité. |
+| [#230](https://github.com/xpelletier07/M9_TCG/issues/230) | Déploiement du site en ligne | 5 | - | Réservé au déploiement et aux tests sur le site en ligne. Hébergement : [#231](https://github.com/xpelletier07/M9_TCG/issues/231). |
+
+Grand total des points engagés: 8 + 3 + 5 + 3 + 3 + 2 + 2 + 2 + 5 = 33
+
+Chaque membre est responsable d'au moins un récit.
+## Tâches et bogues du sprint
+Ces tickets ne sont pas comptés en points : ils découpent les récits engagés, corrigent des bogues (épique [#159](https://github.com/xpelletier07/M9_TCG/issues/159) — Fix avant remise) ou préparent la remise.
+
+| Issue | Titre | Responsable |
+|-------|-------|-------------|
+| [#232](https://github.com/xpelletier07/M9_TCG/issues/232) | Délai de grâce pour l'abandon d'un combat | Xavier |
+| [#229](https://github.com/xpelletier07/M9_TCG/issues/229) | Refuser un jeton expiré ou non valide | Xavier |
+| [#221](https://github.com/xpelletier07/M9_TCG/issues/221) | Ajout de suites dans les tests | Xavier |
+| [#212](https://github.com/xpelletier07/M9_TCG/issues/212) | Certains tests sont en anglais | William |
+| [#210](https://github.com/xpelletier07/M9_TCG/issues/210) | Pop-up d'abandon (bogue) | Lotfi |
+| [#209](https://github.com/xpelletier07/M9_TCG/issues/209) | Label d'abandon (bogue) | Lotfi |
+| [#202](https://github.com/xpelletier07/M9_TCG/issues/202) | Effets de cartes pour toutes les cartes | Xavier |
+| [#175](https://github.com/xpelletier07/M9_TCG/issues/175) | Bonification du front-end du drop de cartes | Lotfi |
+| [#173](https://github.com/xpelletier07/M9_TCG/issues/173) | Middleware de vérification | William |
+| [#171](https://github.com/xpelletier07/M9_TCG/issues/171) | Bouton d'ajout de carte unique pour l'admin | William |
+| [#161](https://github.com/xpelletier07/M9_TCG/issues/161) | Label de quantité de carte dans l'inventaire | William |
+| [#69](https://github.com/xpelletier07/M9_TCG/issues/69) | Tests automatisés (build) | Xavier |
+| [#33](https://github.com/xpelletier07/M9_TCG/issues/33) | Argent des dernières ventes | Alek |
+| [#31](https://github.com/xpelletier07/M9_TCG/issues/31) | Résultats de la dernière partie | Lotfi |
+| [#231](https://github.com/xpelletier07/M9_TCG/issues/231) | Hébergement | William |
+| [#227](https://github.com/xpelletier07/M9_TCG/issues/227) | Taille des cartes selon la description et la capacité | Lotfi |
+| [#226](https://github.com/xpelletier07/M9_TCG/issues/226) | WebSocket : l'achat d'une carte n'est pas diffusé aux autres connexions | Marco |
+| [#225](https://github.com/xpelletier07/M9_TCG/issues/225) | Bouton / champ pour un prix personnalisé | Alek |
+| [#222](https://github.com/xpelletier07/M9_TCG/issues/222) | Modal de carte détaillée dans le Bazaar | Alek et Marco |
+| [#215](https://github.com/xpelletier07/M9_TCG/issues/215) | Retirer les packs avant l'ouverture | William |
+| [#214](https://github.com/xpelletier07/M9_TCG/issues/214) | Filtres de cartes non conventionnels | Marco |
+| [#206](https://github.com/xpelletier07/M9_TCG/issues/206) | Format des labels de carte | William |
+| [#201](https://github.com/xpelletier07/M9_TCG/issues/201) | Retirer les cartes et decks de test | Xavier |
+| [#185](https://github.com/xpelletier07/M9_TCG/issues/185) | PowerPoint de la présentation orale | Marco |
+| [#184](https://github.com/xpelletier07/M9_TCG/issues/184) | Vérification des documents | Marco |
+| [#183](https://github.com/xpelletier07/M9_TCG/issues/183) | Mise à jour de 04-sprints | Xavier et Marco |
+| [#182](https://github.com/xpelletier07/M9_TCG/issues/182) | Mise à jour du README | Xavier |
+| [#180](https://github.com/xpelletier07/M9_TCG/issues/180) | Repository pour les routes | Marco |
+| [#174](https://github.com/xpelletier07/M9_TCG/issues/174) | Retirer le bouton test « Ajouter cartes » de l'inventaire | Marco |
+| [#162](https://github.com/xpelletier07/M9_TCG/issues/162) | Nouveau style de carte dans Détails et Modification de carte | William |
+| [#224](https://github.com/xpelletier07/M9_TCG/issues/224) | (opt) Griser les cartes sans offre | Lotfi |
+| [#223](https://github.com/xpelletier07/M9_TCG/issues/223) | (opt) Retirer la quantité d'achat en lot | Marco |
+
+Les tickets optionnels (opt) sont abandonnés en premier s'il manque de temps, avant même l'ordre d'abandon des récits.
+
+## Ordre d'abandon
+| Priorité d'abandon | Issue | Raison |
+|--------------------|-------|--------|
+| 1 | [#63](https://github.com/xpelletier07/M9_TCG/issues/63) | Système de paiement : aucune vraie monnaie n'est demandée, inutile pour la version finale. |
+| 2 | [#62](https://github.com/xpelletier07/M9_TCG/issues/62) | Échange direct entre joueurs : coûteux à développer et le Bazaar couvre déjà le besoin. |
+| 3 | [#61](https://github.com/xpelletier07/M9_TCG/issues/61) | Effets particuliers des cartes uniques : intéressant, mais le combat fonctionne sans. |
+| 4 | [#15](https://github.com/xpelletier07/M9_TCG/issues/15) | A2F : Hors apprentissage |
+
+Le déploiement (#230) et les tests (#211) ne sont jamais abandonnés : ce qui marche passe avant ce qui s'ajoute.
+
+## Bilan du sprint 3
+- **Points engagés :** 33
+- **Points livrés :** 28 des récits engagés + 5 points ajoutés en cours de sprint ([#61](https://github.com/xpelletier07/M9_TCG/issues/61) effets des cartes, 3 pts; [#228](https://github.com/xpelletier07/M9_TCG/issues/228) refus des jetons expirés, 2 pts) = 33
+- **Vélocité réelle :** 33 points en 4 semaines (≈ 25 points ramenés à 3 semaines, comme nos sprints précédents)
+- **Récits abandonnés :** #63, #62 et #15, selon l'ordre d'abandon, parce que le combat et le Bazaar demandaient tout le temps disponible. #61 a quand même été livré, car le gameplay de combat (#52) a été terminé plus tôt que prévu.
+- **Écart :** le déploiement (#230) n'était pas fermé au moment d'écrire ce bilan; les bogues restants de l'épique [#159](https://github.com/xpelletier07/M9_TCG/issues/159) ont été priorisés avant tout ajout.

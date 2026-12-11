@@ -5,12 +5,16 @@ import { useAuth } from '../auth/AuthContext'
 import { API_BASE_URL } from '../config'
 import { CardModal } from '../components/Modals'
 import Card from '../components/Card'
+import FiltresCartes from '../components/FiltresCartes';
+import useFiltresCartes from '../hooks/useFiltresCartes';
 
 // Import Bulma CSS
 import 'bulma/css/bulma.min.css';
 
 function Inventaire() {
-    const { user } = useAuth()
+    const { user, token: authToken } = useAuth()
+    // vérifie si l'utilisateur est admin, utilisé seulement pour l'affichage (le serveur vérifie aussi)
+    const [isAdmin, setIsAdmin] = useState(false)
     const navigate = useNavigate()
     const [cartes, setCartes] = useState([])
     const [loading, setLoading] = useState(true)
@@ -23,8 +27,8 @@ function Inventaire() {
     const [packs, setPacks] = useState([])
     const [packsDeplies, setPacksDeplies] = useState(false)
     const [packEnOuverture, setPackEnOuverture] = useState(null)
-    // récupérer le token du local storage
-    const token = localStorage.getItem("token")
+    const token = authToken || localStorage.getItem("token")
+    const { cartesFiltres, proprietes } = useFiltresCartes(cartes)
 
     // fonction pour obtenir les packs de l'utilisateur
     async function fetchPacks() {
@@ -150,6 +154,19 @@ function Inventaire() {
         }
     }
 
+    // useEffect pour checker si l'utilisateur est un admin (même logique que la page Collection)
+    useEffect(() => {
+        async function getMe() {
+            const reponse = await fetch(`${API_BASE_URL}/auth/whoAmI`, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            if (!reponse.ok) return
+            const me = await reponse.json()
+            setIsAdmin(me.statut === "admin")
+        }
+        getMe()
+    }, [token])
+
     // Fetch les cartes une fois que le composant est monté
     useEffect(() => {
         fetchCartes()
@@ -164,12 +181,15 @@ function Inventaire() {
                     <h1 className="inventory-title">Inventaire de cartes</h1>
                 </div>
                 <div className="inventory-actions is-flex" style={{ gap: '0.5rem' }}>
-                    <button className="button is-link admin-addcard-button" onClick={handleOpenModal}>
-                        <span className="icon">
-                            <i className="fas fa-plus"></i>
-                        </span>
-                        <span>Ajouter une carte</span>
-                    </button>
+                    {/* bouton d'ajout réservé aux admins (affichage seulement) */}
+                    {isAdmin &&
+                        <button className="button is-link admin-addcard-button" onClick={handleOpenModal}>
+                            <span className="icon">
+                                <i className="fas fa-plus"></i>
+                            </span>
+                            <span>Ajouter une carte</span>
+                        </button>
+                    }
                     <button
                         className="button is-info"
                         type="button"
@@ -242,15 +262,8 @@ function Inventaire() {
 
 
 
-            {/* Filtres */}
-            <div className="filters">
-                <div className="field filter-text">
-                    <label className="label">Filtres</label>
-                    <div className="control">
-                        <input className="input" type="text" placeholder="Text input" />
-                    </div>
-                </div>
-            </div>
+            {/* Boîte des filtres */}
+            <FiltresCartes sousTitre="INVENTAIRE" {...proprietes} />
 
             {/* Liste des Cartes */}
             <div className="cards-container">
@@ -276,9 +289,15 @@ function Inventaire() {
                     </div>
                 )}
 
+                {!loading && !erreur && cartes.length > 0 && cartesFiltres.length === 0 && (
+                    <div className="cards-empty">
+                        <p>Aucune carte ne correspond aux filtres.</p>
+                    </div>
+                )}
+
                 {!loading && !erreur && cartes.length > 0 && (
                     <div className="inventory-cards-grid">
-                        {cartes.map((carte) => (
+                        {cartesFiltres.map((carte) => (
                             <Card
                                 key={carte.id_carte}
                                 carte={carte}
