@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">
+  <rect width="600" height="300" fill="#334155"/>
+  <!-- carte avec étiquette de prix et piles de pièces -->
+  <rect x="125" y="45" width="140" height="210" rx="14" fill="#64748b" stroke="#f8fafc" stroke-width="7" transform="rotate(-9 195 150)"/>
+  <path d="M285 90h95l75 70-75 70h-95z" fill="#e2e8f0" transform="rotate(-12 370 160)"/>
+  <circle cx="312" cy="170" r="12" fill="#334155"/>
+  <text x="382" y="178" font-family="Arial, sans-serif" font-size="76" font-weight="bold" text-anchor="middle" fill="#334155">$</text>
+  <g fill="#fbbf24" stroke="#b45309" stroke-width="4">
+    <ellipse cx="505" cy="255" rx="48" ry="16"/><ellipse cx="505" cy="235" rx="48" ry="16"/><ellipse cx="505" cy="215" rx="48" ry="16"/>
+    <ellipse cx="75" cy="255" rx="42" ry="14"/><ellipse cx="75" cy="237" rx="42" ry="14"/>
+  </g>
+</svg>

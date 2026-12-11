@@ -4,14 +4,17 @@ import express from "express";
 import cors from "cors";
 import { pool } from "./db/pool.js"
 import apiRouter from "./Router/Router_Global.js"
-import attachRealtime from "./realtime.js"
+import { attachRealtime } from "./realtime.js"
 import jwt from "jsonwebtoken"
 import { getConnectedUsersCount, recordUserActivity, setDropCommunIo } from "./services/dropCommunService.js"
+import { setBazaarIo } from "./services/bazaarRealTimeService.js";
 
 const app = express();
 const server = createServer(app);
 const io = attachRealtime(server);
 setDropCommunIo(io);
+// initialise le socket.io pour le Bazaar
+setBazaarIo(io)
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
@@ -47,12 +50,13 @@ app.get('/api/online-users', (req, res) => {
   if (authHeader && authHeader.startsWith('Bearer ')) {
     try {
       const token = authHeader.split(' ')[1]
-      const decoded = jwt.decode(token)
-      if (decoded?.id) {
-        recordUserActivity(decoded.id)
+      // verify (et non decode) : un jeton forgé ne doit pas pouvoir gonfler le nombre de joueurs actifs
+      const payload = jwt.verify(token, process.env.JWT_SECRET)
+      if (payload?.id) {
+        recordUserActivity(payload.id)
       }
     } catch {
-      // ignore token decode errors
+      // jeton invalide ou expiré : la requête est traitée comme anonyme
     }
   }
 
@@ -74,7 +78,7 @@ app.get("/api/drop-timer", (req, res) => {
   })
 })
 
-// Les données de démonstration (comptes, cartes) sont insérées par db/seed.sql,
+// Les données de démonstration (comptes, pack) sont insérées par db/seed.sql,
 // exécuté par PostgreSQL uniquement à la création initiale de la base de données.
 // Important : écouter sur `server` (et non `app`) pour que socket.io reçoive les connexions.
 server.listen(PORT, () => {

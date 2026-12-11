@@ -23,6 +23,9 @@ services:
       PORT: 3000
       DATABASE_URL: postgres://postgres:postgres@db:5432/m9tcg
       JWT_SECRET: cle-locale-m9tcg
+      # Lues depuis le fichier .env à la racine (voir .env.example)
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
     volumes:
       - ./app/Serveur:/app
       - /app/node_modules
@@ -42,7 +45,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Exécutés dans l'ordre alphabétique, uniquement à la création de la base : db.sql (tables) puis seed.sql (données)
+      # Exécutés dans l'ordre alphabétique, uniquement à la création de la base : db.sql (tables), seed.sql (données)
       - ./app/Serveur/db/db.sql:/docker-entrypoint-initdb.d/db.sql:ro
       - ./app/Serveur/db/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
     healthcheck:
