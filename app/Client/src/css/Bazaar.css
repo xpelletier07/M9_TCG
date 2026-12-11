@@ -1,3 +1,76 @@
+/* Même voile que les cartes indisponibles dans le sélecteur de deck. */
+.bazaar-carte {
+  position: relative;
+}
+
+/* Réserver la même place aux détails, même sans capacité. */
+.bazaar-carte .inventory-card__image-frame {
+  flex-shrink: 0;
+}
+
+.bazaar-carte .inventory-card__content {
+  flex: 0 0 10rem;
+  min-height: 0;
+}
+
+.bazaar-carte .inventory-card__details {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.bazaar-carte--indisponible {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+  cursor: not-allowed;
+  transition: transform 200ms ease;
+}
+
+.bazaar-carte--indisponible:hover {
+  transform: translateY(-5px);
+}
+
+.bazaar-carte--indisponible .inventory-card:hover {
+  transform: none;
+}
+
+.bazaar-carte__indisponible {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 13px;
+  background: rgba(3, 7, 18, 0.78);
+  backdrop-filter: blur(3px);
+  color: #fca5a5;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Disponibilité des cartes dans la grille d'achat */
+.bazaar-disponibilite strong {
+  color: inherit;
+}
+
+.bazaar-disponibilite--oui {
+  color: #167347;
+}
+
+html.tcg-dark .bazaar-disponibilite--oui {
+  color: #72e2a4;
+}
+
 /* Section d'achat affichée dans le modal de carte (CardModal) */
 .bazaar-achat {
   margin-top: 1.25rem;
